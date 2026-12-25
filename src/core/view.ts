@@ -20,6 +20,13 @@ export const stepOpen = (t: number, target: number, still: boolean): number =>
 export const dragToScroll = (dy: number, fov: number, viewH: number): number =>
   (-dy * PANEL_H * Math.tan(rad(fov / 2))) / (viewH * Math.tan(MAIN_HH / R));
 
+// 中身の下端が bottom のときの、スクロールできる最大量。下に 60 空けても収まるならスクロールなし。
+// スクロールするモニターは、一番下まで送ったとき、左下の MONITOR タグが中身に重ならないだけ下を空ける
+// (タグの高さは、面取り 170 + 帯の厚み 60√2 ≒ 255)
+export const TAG_MARGIN = 260;
+export const scrollMax = (bottom: number): number =>
+  bottom + 60 > VIEW_BOTTOM ? bottom + TAG_MARGIN - VIEW_BOTTOM : 0;
+
 // スクロールバーのつまみ [上端の y, 長さ]。top と len はバーの上端と長さ
 export function thumb(top: number, len: number, scroll: number, max: number): [number, number] {
   const size = (len * len) / (len + max);
