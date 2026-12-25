@@ -1,3 +1,4 @@
+import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite-plus";
 
 // 各プラグインの ESLint 版 recommended のうち、Oxlint の correctness 分類に入っていないルール。
@@ -52,6 +53,11 @@ const RECOMMENDED = [
 ];
 
 export default defineConfig({
+  // React Compiler で、コンポーネントのメモ化を自動でかける(useMemo や useCallback を手で書かない)。
+  // Rust 版(oxc-transform-react)を使っている。プラグイン側ではまだ実験的な扱いなので、
+  // 不具合が出たら Babel 版(babel-plugin-react-compiler)に切り替える。
+  // logDiagnostics: コンパイルを見送ったコンポーネントがあれば、ビルド時に知らせる
+  plugins: [react({ compiler: { logDiagnostics: true } })],
   fmt: {},
   lint: {
     // unicorn と oxc は Oxlint が既定で有効にしているプラグイン。plugins を書くと既定が消えるので並べ直している。
