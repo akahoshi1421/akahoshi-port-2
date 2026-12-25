@@ -1,6 +1,6 @@
 import content from "./content.json";
 import * as L from "./core/layout";
-import { thumb } from "./core/view";
+import { scrollMax, thumb } from "./core/view";
 import { type Ctx, box, frame, ink, ring, text, withAccent } from "./draw";
 import type { Panel } from "./panel";
 import { career, contact, output, profile, skill } from "./sections";
@@ -70,7 +70,7 @@ function drawPanel(p: Panel, big: string, small: string, content: Content, isOpe
     x.clip(); // 中身は見出しの下だけに出す
     x.translate(0, -p.scroll);
     x.letterSpacing = "2px";
-    p.max = Math.max(0, content(x, p, isOpen) + 60 - L.VIEW_BOTTOM);
+    p.max = scrollMax(content(x, p, isOpen));
     x.restore();
     header(x, p, big, small);
     if (p.max) scrollbar(x, p);

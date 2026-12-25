@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vite-plus/test";
 import { MAIN_HH, R } from "./config";
-import { PANEL_H } from "./layout";
-import { dragToScroll, facing, fovFor, scrollToShow, stepOpen, thumb } from "./view";
+import { PANEL_H, VIEW_BOTTOM } from "./layout";
+import {
+  TAG_MARGIN,
+  dragToScroll,
+  facing,
+  fovFor,
+  scrollMax,
+  scrollToShow,
+  stepOpen,
+  thumb,
+} from "./view";
 
 describe("fovFor", () => {
   it("横長の画面では縦 56°", () => {
@@ -53,6 +62,21 @@ describe("dragToScroll", () => {
     const expected =
       (100 * PANEL_H * Math.tan((28 * Math.PI) / 180)) / (1000 * Math.tan(MAIN_HH / R));
     expect(dragToScroll(-100, 56, 1000)).toBeCloseTo(expected, 9);
+  });
+});
+
+describe("scrollMax", () => {
+  it("下に 60 空けて収まる中身は、スクロールしない", () => {
+    expect(scrollMax(0)).toBe(0);
+    expect(scrollMax(VIEW_BOTTOM - 60)).toBe(0);
+  });
+  it("収まらない中身は、一番下で MONITOR タグの高さぶん下が空く", () => {
+    expect(scrollMax(VIEW_BOTTOM - 59)).toBe(TAG_MARGIN - 59);
+    expect(scrollMax(VIEW_BOTTOM + 500)).toBe(500 + TAG_MARGIN);
+  });
+  it("余白は、左下のタグ(面取り 170 + 帯 60√2)より大きい", () => {
+    expect(TAG_MARGIN).toBeGreaterThan(170 + 60 * Math.SQRT2);
+    expect(TAG_MARGIN).toBeLessThan(300);
   });
 });
 
