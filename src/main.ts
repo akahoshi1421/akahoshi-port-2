@@ -34,13 +34,20 @@ camera.rotation.order = "YXZ";
 
 const anisotropy = renderer.capabilities.getMaxAnisotropy();
 
+// モニターの中に並ぶものの数とリンク先
+const ITEMS = {
+  works: content.works.length,
+  output: content.output.map((o) => o.url),
+  contact: content.contact.map((c) => c.url),
+};
+
 // i 番のモニターを作る(メインは -1)
 function make(i: number, isOpen: (i: number) => boolean): Panel {
   const p =
     i < 0
       ? makePanel([MAIN_W, PANEL_H], MAIN_HH, anisotropy, (q) => drawMain(q, isOpen))
       : makePanel([SUB_W, PANEL_H], MAIN_HH, anisotropy, (q) => drawSub(q, i, isOpen));
-  p.btns = i < 0 ? MAIN_BUTTONS : subButtons(i, content.works.length);
+  p.btns = i < 0 ? MAIN_BUTTONS : subButtons(i, ITEMS);
   scene.add(p.mesh);
   return p;
 }

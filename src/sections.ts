@@ -1,7 +1,18 @@
 import content from "./content.json";
-import { type Pt, SKILL_STEPS } from "./core/layout";
-import { type Ctx, box, prose, stroke, text } from "./draw";
+import {
+  type Button,
+  CARD_H,
+  CARD_W,
+  CONTACT_BLOCKS,
+  LINK,
+  type Pt,
+  SKILL_STEPS,
+  cardAt,
+  cardsBottom,
+} from "./core/layout";
+import { type Ctx, box, hits, prose, ring, stroke, text, tint } from "./draw";
 import { image } from "./image";
+import type { Panel } from "./panel";
 
 // 各セクションの中身。文章と画像は content.json から読む。
 // スクロール量の計算に使うので、描いた中身の下端の y を返す
@@ -42,17 +53,16 @@ export function career(x: Ctx): number {
   return bottom;
 }
 
-// アウトプットのカード 1 枚: 斜線の見出し帯と、記事の OGP 画像(1200×630)
-function card(x: Ctx, cx: number, cy: number, url: string): void {
-  const w = 725;
+// アウトプットのカード 1 枚: 斜線の見出し帯と、記事の OGP 画像(1200×630)。押すと記事を開く
+function card(x: Ctx, [cx, cy]: Pt, url: string): void {
   x.lineWidth = 5;
-  x.strokeRect(cx, cy, w, 480);
-  x.strokeRect(cx, cy, w, 70);
+  x.strokeRect(cx, cy, CARD_W, CARD_H);
+  x.strokeRect(cx, cy, CARD_W, 70);
   x.save();
   x.beginPath();
-  x.rect(cx, cy, w, 70);
+  x.rect(cx, cy, CARD_W, 70);
   x.clip();
-  for (let k = -70; k < w; k += 24) {
+  for (let k = -70; k < CARD_W; k += 24) {
     const line: Pt[] = [
       [cx + k, cy + 70],
       [cx + k + 70, cy],
@@ -60,28 +70,31 @@ function card(x: Ctx, cx: number, cy: number, url: string): void {
     stroke(x, line, 4);
   }
   x.restore();
-  image(x, [cx + 30, cy + 100, w - 60, ((w - 60) * 630) / 1200], url);
+  image(x, [cx + 30, cy + 100, CARD_W - 60, ((CARD_W - 60) * 630) / 1200], url);
+}
+
+// リンクのボタンに、ホバーとキーボードのフォーカスの印を重ねる
+function marks(x: Ctx, p: Panel, b: Button): void {
+  if (p.hover === b) tint(x, b.pts);
+  if (p.focus === b) ring(x, b.pts);
 }
 
 // アウトプット: カードを 2 列で
-export function output(x: Ctx): number {
-  content.output.forEach((o, i) => card(x, 100 + (i % 2) * 755, 290 + (i >> 1) * 510, o.image));
-  return 260 + Math.ceil(content.output.length / 2) * 510;
+export function output(x: Ctx, p: Panel): number {
+  content.output.forEach((o, k) => {
+    card(x, cardAt(k), o.image);
+    marks(x, p, p.btns[k + 1]); // btns の先頭は戻るボタン
+  });
+  return cardsBottom(content.output.length);
 }
 
-// 連絡先: 噛み合う 3 つのブロック [形, 文字の x, 文字の y]
-// ponytail: ブロックの形を 3 つぶんしか決めていないので、4 件目からは出ない。増やすなら並べ方を決める
-// prettier-ignore
-const LINKS: [Pt[], number, number][] = [
-  [[[500, 320], [1180, 320], [1180, 640], [1010, 810], [670, 810], [500, 640]], 840, 520],
-  [[[120, 880], [560, 880], [780, 1100], [780, 1440], [120, 1440]], 430, 1180],
-  [[[1560, 880], [1120, 880], [900, 1100], [900, 1440], [1560, 1440]], 1250, 1180],
-];
-export function contact(x: Ctx): number {
-  content.contact.slice(0, LINKS.length).forEach(({ name }, i) => {
-    const [pts, tx, ty] = LINKS[i];
-    box(x, pts);
+// 連絡先: 噛み合うブロック。押すとリンク先を開く
+export function contact(x: Ctx, p: Panel): number {
+  content.contact.slice(0, CONTACT_BLOCKS.length).forEach(({ name }, k) => {
+    const { pts, tx, ty } = CONTACT_BLOCKS[k];
+    box(x, pts, hits(p.hover, LINK + k));
     text(x, name, tx, ty, 72, "center", 400);
+    if (hits(p.focus, LINK + k)) ring(x, pts);
   });
   return 1440;
 }

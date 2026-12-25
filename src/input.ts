@@ -69,8 +69,13 @@ export function bindInput({ el, camera, view, monitors }: Deps): {
     view.target.pitch = THREE.MathUtils.clamp(view.target.pitch + dy * k, -1.4, 1.4);
   }
 
+  // ボタンを押す。リンクは別のタブで開き、それ以外は相手のモニターを開閉する
+  function press(b: Button): void {
+    if (b.href) window.open(b.href, "_blank", "noopener,noreferrer");
+    else monitors.toggle(b.i);
+  }
   function click(p: Panel | null, b: Button | null): void {
-    if (b) monitors.toggle(b.i);
+    if (b) press(b);
     else if (p) monitors.raise(p); // 重なったサブはクリックで手前へ
   }
 
