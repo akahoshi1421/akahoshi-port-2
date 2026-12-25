@@ -1,30 +1,101 @@
-import * as THREE from 'three';
+import * as THREE from "three";
+import { MAIN_HH } from "./core/config";
+import { MAIN_BUTTONS, MAIN_W, PANEL_H, SUB_W, subButtons } from "./core/layout";
+import { createMonitors } from "./core/monitors";
+import { facing, fovFor, stepOpen } from "./core/view";
+import { addHud } from "./hud";
+import { bindInput } from "./input";
+import { type Panel, makePanel, shape } from "./panel";
+import { drawMain, drawSub } from "./screens";
+import { addWorld } from "./world";
 
-// 環境構築の動作確認用。清書ではここから全天周囲モニターを組み立てる
-const renderer = new THREE.WebGLRenderer({ antialias: true });
+// 色は sRGB の値をそのまま出す(シェーダーと canvas テクスチャで色がずれないように)。色を作る前に切り替える
+THREE.ColorManagement.enabled = false;
+function createRenderer(): THREE.WebGLRenderer {
+  try {
+    return new THREE.WebGLRenderer({ antialias: true });
+  } catch (e) {
+    document.body.innerHTML = '<div id="err">WebGL が使えないため表示できません。</div>';
+    throw e;
+  }
+}
+const renderer = createRenderer();
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-document.body.append(renderer.domElement);
+const el = renderer.domElement;
+el.setAttribute("role", "img");
+el.setAttribute("aria-label", "全天周囲モニター風のポートフォリオ トップページ");
+document.body.append(el);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#8a2420');
-const camera = new THREE.PerspectiveCamera(56, 1, 0.1, 1000);
+const camera = new THREE.PerspectiveCamera(56, 1, 0.5, 200000);
+camera.rotation.order = "YXZ";
 
-// 視点は球のど真ん中。モニター球を内側から見る
-const sphere = new THREE.Mesh(
-  new THREE.SphereGeometry(133, 36, 18),
-  new THREE.MeshBasicMaterial({ color: '#19e06a', wireframe: true }),
-);
-scene.add(sphere);
+// canvas に描く文字のフォントを待つ(読めなくても代替フォントで続行)。
+// 日本語フォントは文字ごとに分割配信されるので、使う文字を渡して読み込む
+// ponytail: 使う文字を手で並べている。本文が入ったら、中身のデータから文字を集める
+await Promise.race([
+  document.fonts
+    .load(
+      '900 80px "Noto Serif JP"',
+      "HIROKI AKAHOSHI MONITOR 0123456789-NESW 自己紹介制作物キャリアアウトプット連絡先スキル戻る",
+    )
+    .catch(() => {}),
+  new Promise((r) => setTimeout(r, 3000)),
+]);
 
-function resize() {
+const anisotropy = renderer.capabilities.getMaxAnisotropy();
+const flowGround = addWorld(scene);
+addHud(scene, anisotropy);
+
+// i 番のモニターを作る(メインは -1)
+function make(i: number, isOpen: (i: number) => boolean): Panel {
+  const p =
+    i < 0
+      ? makePanel([MAIN_W, PANEL_H], MAIN_HH, anisotropy, (q) => drawMain(q, isOpen))
+      : makePanel([SUB_W, PANEL_H], MAIN_HH, anisotropy, (q) => drawSub(q, i, isOpen));
+  p.btns = i < 0 ? MAIN_BUTTONS : subButtons(i);
+  scene.add(p.mesh);
+  return p;
+}
+
+// 視点。target へなめらかに向かう
+const view = { yaw: 0, pitch: 0, target: { yaw: 0, pitch: 0 } };
+const monitors = createMonitors(make, (p) => {
+  view.target = facing(p);
+});
+bindInput({ el, camera, view, monitors });
+
+function resize(): void {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
+  camera.fov = fovFor(camera.aspect);
   camera.updateProjectionMatrix();
 }
-addEventListener('resize', resize);
+addEventListener("resize", resize);
 resize();
+monitors.main.draw();
 
-renderer.setAnimationLoop((ms) => {
-  sphere.rotation.y = ms / 20000;
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// モニター 1 枚の 1 フレームぶん: 開閉を進め、必要なら形を作り直して描き直す
+function tick(p: Panel): void {
+  p.t = stepOpen(p.t, p.target, still);
+  if (p.shown !== p.t) shape(p);
+  p.mesh.visible = p.t > 0.004;
+  if (p.dirty) {
+    p.dirty = false;
+    p.draw();
+  }
+}
+
+let last = performance.now();
+renderer.setAnimationLoop((now) => {
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  view.yaw += (view.target.yaw - view.yaw) * 0.12;
+  view.pitch += (view.target.pitch - view.pitch) * 0.12;
+  camera.rotation.set(view.pitch, view.yaw, 0);
+  if (!still) flowGround(dt);
+  monitors.panels().forEach(tick);
   renderer.render(scene, camera);
 });

@@ -1,0 +1,26 @@
+{
+  "100du45b1a1": {
+    "reason": "六角形は左右・上下に対称なので、頂点の並び順が変わるだけ",
+    "where": "src/core/layout.ts:68:5 cx + HEX_R * Math.cos((j * Math.PI) / 3) -> cx - HEX_R * Math.cos((j * Math.PI) / 3)"
+  },
+  "12sismw4nsx": {
+    "reason": "六角形は左右・上下に対称なので、頂点の並び順が変わるだけ",
+    "where": "src/core/layout.ts:69:5 cy + HEX_R * Math.sin((j * Math.PI) / 3) -> cy - HEX_R * Math.sin((j * Math.PI) / 3)"
+  },
+  "1ew4dd2a5w8": {
+    "reason": "辺のちょうど上の点だけの違いで、どちらに入れてもよい",
+    "where": "src/core/hit.ts:9:30 x < ((xj - xi) * (y - yi)) / (yj - yi) + xi -> x <= ((xj - xi) * (y - yi)) / (yj - yi) + xi"
+  },
+  "1nm7zw2ex03": {
+    "reason": "相対高さが 0 の目盛りはない",
+    "where": "src/core/scale.ts:34:14 e > 0 -> e >= 0"
+  },
+  "24zzstxezlr": {
+    "reason": "閉じた多角形では、点の左右どちらの交差を数えても偶奇は同じ",
+    "where": "src/core/hit.ts:9:30 x < ((xj - xi) * (y - yi)) / (yj - yi) + xi -> x >= ((xj - xi) * (y - yi)) / (yj - yi) + xi"
+  },
+  "2clu6untr2v": {
+    "reason": "重なりが同点の候補は、どちらを選んでもよい",
+    "where": "src/core/placement.ts:33:9 score < bestScore -> score <= bestScore"
+  }
+}

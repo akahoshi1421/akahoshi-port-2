@@ -1,0 +1,70 @@
+import { defineConfig } from "vite-plus";
+
+// 各プラグインの ESLint 版 recommended のうち、Oxlint の correctness 分類に入っていないルール。
+// Oxlint には recommended というまとまりがないので、ここで 1 つずつ有効にする。
+// Oxlint にまだないルール(jsdoc/require-jsdoc、import/no-unresolved、react/prop-types、react/no-deprecated など)は入れられない
+const RECOMMENDED = [
+  // typescript-eslint
+  "no-var",
+  "prefer-const",
+  "prefer-rest-params",
+  "prefer-spread",
+  "typescript/ban-ts-comment",
+  "no-array-constructor", // Oxlint では本体側のルールが TypeScript 版を兼ねる
+  "typescript/no-empty-object-type",
+  "typescript/no-explicit-any",
+  "typescript/no-namespace",
+  "typescript/no-require-imports",
+  "typescript/no-unnecessary-type-constraint",
+  "typescript/no-unsafe-function-type",
+  // eslint-plugin-jsdoc(TypeScript 向けの recommended。型は JSDoc に書かせない)
+  "jsdoc/check-access",
+  "jsdoc/empty-tags",
+  "jsdoc/require-param",
+  "jsdoc/require-param-description",
+  "jsdoc/require-param-name",
+  "jsdoc/require-returns",
+  "jsdoc/require-returns-description",
+  "jsdoc/require-throws-type",
+  "jsdoc/require-yields-type",
+  // eslint-plugin-import
+  "import/named",
+  "import/export",
+  "import/no-named-as-default",
+  "import/no-named-as-default-member",
+  "import/no-duplicates",
+  // @vitest/eslint-plugin
+  "vitest/no-commented-out-tests",
+  "vitest/no-identical-title",
+  "vitest/no-import-node-test",
+  "vitest/no-interpolation-in-snapshots",
+  "vitest/no-mocks-import",
+  "vitest/no-unneeded-async-expect-function",
+  "vitest/prefer-called-exactly-once-with",
+  // eslint-plugin-react。react-in-jsx-scope だけは入れていない(いまの JSX は React の import が要らないため)
+  "react/display-name",
+  "react/jsx-no-comment-textnodes",
+  "react/jsx-no-target-blank",
+  "react/no-unescaped-entities",
+  "react/no-unknown-property",
+  "react/require-render-return",
+  // eslint-plugin-jsx-a11y の recommended は、すべて correctness に入っている
+];
+
+export default defineConfig({
+  fmt: {},
+  lint: {
+    // unicorn と oxc は Oxlint が既定で有効にしているプラグイン。plugins を書くと既定が消えるので並べ直している。
+    plugins: ["unicorn", "oxc", "typescript", "jsdoc", "import", "vitest", "react", "jsx-a11y"],
+    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
+    categories: { correctness: "error" },
+    rules: {
+      ...Object.fromEntries(RECOMMENDED.map((rule) => [rule, "error"])),
+      "vite-plus/prefer-vite-plus-imports": "error",
+      "max-lines": ["error", { max: 150 }],
+      complexity: ["error", { max: 5 }],
+    },
+    options: { typeAware: true, typeCheck: true },
+  },
+  test: { include: ["src/**/*.test.ts"] },
+});

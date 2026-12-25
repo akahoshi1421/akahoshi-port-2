@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # Vite+、Node.js、bun を入れて、依存関係をインストールする
+      - uses: voidzero-dev/setup-vp@v1.23.2
+        with:
+          node-version: "26"
+          cache: true
+      - run: vp check # フォーマット、lint、型チェック
+      - run: vp test
+      - run: vp build
+      # PR で変えた行だけをミューテーションテストにかける。検出できない変異が残ったら失敗させる
+      - uses: mizchi/mutator@v0.5.14
+        with:
+          fail-on-survived: "true"

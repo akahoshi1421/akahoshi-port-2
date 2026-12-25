@@ -1,0 +1,19 @@
+import { type Button, type Pt, VIEW_TOP } from "./layout";
+
+// 点 (x, y) が多角形の中にあるか(点から右へ伸ばした半直線が辺を横切る回数の偶奇で決める)
+export function inPolygon(pts: Pt[], x: number, y: number): boolean {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i],
+      [xj, yj] = pts[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
+
+// canvas 上の点 (px, py) にあるボタン。scrolls つきのボタンは中身と一緒にスクロールするので、
+// 見えている範囲でだけ、スクロール量を足して判定する
+export const buttonAt = (btns: Button[], px: number, py: number, scroll: number): Button | null =>
+  btns.find((b) =>
+    b.scrolls ? py > VIEW_TOP && inPolygon(b.pts, px, py + scroll) : inPolygon(b.pts, px, py),
+  ) ?? null;

@@ -1,0 +1,8 @@
+# コミットの前に、フォーマット・lint・型チェックとテストを走らせる
+pre-commit:
+  parallel: true
+  jobs:
+    - name: check
+      run: vp check
+    - name: test
+      run: vp test

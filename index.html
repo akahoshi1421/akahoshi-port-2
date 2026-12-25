@@ -4,9 +4,41 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>HIROKI AKAHOSHI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@900&display=swap"
+      rel="stylesheet"
+    />
     <style>
-      html, body { height: 100%; margin: 0; overflow: hidden; background: #070504; }
-      canvas { display: block; }
+      /* 画面は全画面の WebGL canvas 1 枚。UI はすべて canvas の中に描く */
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        overflow: hidden;
+        background: #c4122a;
+        color-scheme: dark;
+      }
+      canvas {
+        display: block;
+        touch-action: none;
+        cursor: grab;
+      }
+      #err {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        color: #ff8a1e;
+        background: #070504;
+        font:
+          900 18px "Noto Serif JP",
+          "Hiragino Mincho ProN",
+          "Yu Mincho",
+          serif;
+      }
     </style>
   </head>
   <body>
