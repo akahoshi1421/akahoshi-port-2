@@ -1,5 +1,6 @@
 import { BLACK, FONT, GREEN, ORANGE } from "./theme";
 import type { Pt } from "./core/layout";
+import { wrap } from "./core/text";
 
 export type Ctx = CanvasRenderingContext2D;
 
@@ -21,6 +22,7 @@ export const poly = (pts: Pt[]): Path2D => {
   p.closePath();
   return p;
 };
+// max を渡すと、その幅に収まるように横に詰めて書く
 export const text = (
   x: Ctx,
   t: string,
@@ -28,12 +30,33 @@ export const text = (
   py: number,
   size: number,
   align: CanvasTextAlign = "left",
+  max?: number,
 ): void => {
   x.font = `900 ${size}px ${FONT}`;
   x.textAlign = align;
   x.textBaseline = "middle";
-  x.fillText(t, px, py);
+  x.fillText(t, px, py, max);
 };
+// 文章を幅 w で折り返して書く。(px, py) は 1 行目の左端と、行の中央の高さ。段落のあいだは半行あける。
+// 書き終えた下端の y を返す
+export function prose(
+  x: Ctx,
+  paras: string[],
+  [px, py, w]: [px: number, py: number, w: number],
+  size: number,
+): number {
+  const lh = size * 1.7;
+  x.font = `900 ${size}px ${FONT}`;
+  let y = py;
+  for (const para of paras) {
+    for (const line of wrap(para, w, (t) => x.measureText(t).width)) {
+      text(x, line, px, y, size);
+      y += lh;
+    }
+    y += lh / 2;
+  }
+  return y - lh;
+}
 export const stroke = (x: Ctx, pts: Pt[], w = 5): void => {
   x.lineWidth = w;
   x.beginPath();

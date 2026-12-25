@@ -52,12 +52,14 @@ const RECOMMENDED = [
   // eslint-plugin-jsx-a11y の recommended は、すべて correctness に入っている
 ];
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   // React Compiler で、コンポーネントのメモ化を自動でかける(useMemo や useCallback を手で書かない)。
   // Rust 版(oxc-transform-react)を使っている。プラグイン側ではまだ実験的な扱いなので、
   // 不具合が出たら Babel 版(babel-plugin-react-compiler)に切り替える。
   // logDiagnostics: コンパイルを見送ったコンポーネントがあれば、ビルド時に知らせる
-  plugins: [react({ compiler: { logDiagnostics: true } })],
+  // テストでは外す: テストするのは React を使わない src/core だけで、プラグインがあると
+  // mutator がカバレッジを取れなくなる(どの変異も「テストが通らない」と判定される)
+  plugins: mode === "test" ? [] : [react({ compiler: { logDiagnostics: true } })],
   fmt: {},
   lint: {
     // unicorn と oxc は Oxlint が既定で有効にしているプラグイン。plugins を書くと既定が消えるので並べ直している。
@@ -73,4 +75,4 @@ export default defineConfig({
     options: { typeAware: true, typeCheck: true },
   },
   test: { include: ["src/**/*.test.ts"] },
-});
+}));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test";
 import { buttonAt, inPolygon } from "./hit";
-import { DETAIL, MAIN_BUTTONS, type Pt, VIEW_TOP, WORKS, WORK_HEXES, subButtons } from "./layout";
+import { DETAIL, MAIN_BUTTONS, type Pt, VIEW_TOP, WORKS, subButtons, workHexes } from "./layout";
 
 describe("inPolygon", () => {
   const square: Pt[] = [
@@ -58,8 +58,8 @@ describe("buttonAt", () => {
     expect(buttonAt(MAIN_BUTTONS, 720, 300, 0)).toBeNull();
   });
 
-  const btns = subButtons(WORKS);
-  const hex = WORK_HEXES[4]; // スクロールしないと見えない位置の六角形
+  const btns = subButtons(WORKS, 6);
+  const hex = workHexes(6)[4]; // スクロールしないと見えない位置の六角形
   it("戻るボタンはスクロールしても動かない", () => {
     expect(buttonAt(btns, 1300, 150, 0)).toBe(btns[0]);
     expect(buttonAt(btns, 1300, 150, 900)).toBe(btns[0]);

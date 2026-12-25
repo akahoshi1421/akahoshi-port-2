@@ -48,7 +48,7 @@ function App({ bridge }: { bridge: Bridge }): ReactNode {
         return (
           open.includes(i) && (
             <Monitor key={name} id={i} title={jp} heading="h2" bridge={bridge}>
-              <Content open={open} bridge={bridge} />
+              <Content id={i} open={open} bridge={bridge} />
             </Monitor>
           )
         );

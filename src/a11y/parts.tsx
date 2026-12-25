@@ -25,7 +25,7 @@ addEventListener("blur", track(false));
 
 // キーボードでフォーカスが来たときだけ、canvas 側にも見えるようにする。
 // マウスやタッチで開閉したときのフォーカス移動では、canvas の表示を動かさない
-const focusProps = (bridge: Bridge, panel: number, button: number | null) => ({
+export const focusProps = (bridge: Bridge, panel: number, button: number | null) => ({
   onFocus: (): void => {
     if (byKeyboard) bridge.showFocus(panel, button);
     else bridge.hideFocus();

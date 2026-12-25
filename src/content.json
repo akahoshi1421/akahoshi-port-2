@@ -1,0 +1,185 @@
+{
+  "profile": {
+    "name": "HIROKI AKAHOSHI",
+    "image": "https://placehold.co/520x1000.png",
+    "icon": "https://placehold.co/300x300.png",
+    "text": [
+      "これはテスト用の自己紹介文です。ここに、普段取り組んでいることや得意なことを書きます。",
+      "二つ目の段落です。文章は枠の幅に合わせて自動で折り返されるので、長さを気にせずに書けます。",
+      "三つ目の段落です。JSON を書き換えると、画面の表示と読み上げ用の内容が一緒に変わります。"
+    ]
+  },
+  "works": [
+    {
+      "title": "テスト作品 01",
+      "image": "https://placehold.co/1280x720.png",
+      "tags": ["TypeScript", "Three.js", "React", "Vite", "Bun"],
+      "text": [
+        "これはテスト作品 01 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
+        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+      ]
+    },
+    {
+      "title": "テスト作品 02",
+      "image": "https://placehold.co/1280x720.png",
+      "tags": ["Go", "PostgreSQL", "Docker"],
+      "text": [
+        "これはテスト作品 02 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
+        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+      ]
+    },
+    {
+      "title": "テスト作品 03",
+      "image": "https://placehold.co/1280x720.png",
+      "tags": ["Rust", "WebAssembly", "Canvas", "Node.js"],
+      "text": [
+        "これはテスト作品 03 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
+        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+      ]
+    },
+    {
+      "title": "テスト作品 04",
+      "image": "https://placehold.co/1280x720.png",
+      "tags": ["TypeScript", "Next.js"],
+      "text": [
+        "これはテスト作品 04 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
+        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+      ]
+    },
+    {
+      "title": "テスト作品 05",
+      "image": "https://placehold.co/1280x720.png",
+      "tags": ["Python", "FastAPI", "SQLite", "Redis", "Nginx"],
+      "text": [
+        "これはテスト作品 05 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
+        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+      ]
+    },
+    {
+      "title": "テスト作品 06",
+      "image": "https://placehold.co/1280x720.png",
+      "tags": ["Swift", "SwiftUI", "Firebase"],
+      "text": [
+        "これはテスト作品 06 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
+        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+      ]
+    }
+  ],
+  "career": [
+    {
+      "year": "2018",
+      "title": "テストの経歴 01",
+      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+    },
+    {
+      "year": "2019",
+      "title": "テストの経歴 02",
+      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+    },
+    {
+      "year": "2020",
+      "title": "テストの経歴 03",
+      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+    },
+    {
+      "year": "2021",
+      "title": "テストの経歴 04",
+      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+    },
+    {
+      "year": "2022",
+      "title": "テストの経歴 05",
+      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+    },
+    {
+      "year": "2023",
+      "title": "テストの経歴 06",
+      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+    },
+    {
+      "year": "2024",
+      "title": "テストの経歴 07",
+      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+    }
+  ],
+  "output": [
+    {
+      "title": "テスト記事 01",
+      "image": "https://placehold.co/1200x630.png",
+      "url": "https://example.com/articles/01"
+    },
+    {
+      "title": "テスト記事 02",
+      "image": "https://placehold.co/1200x630.png",
+      "url": "https://example.com/articles/02"
+    },
+    {
+      "title": "テスト記事 03",
+      "image": "https://placehold.co/1200x630.png",
+      "url": "https://example.com/articles/03"
+    },
+    {
+      "title": "テスト記事 04",
+      "image": "https://placehold.co/1200x630.png",
+      "url": "https://example.com/articles/04"
+    },
+    {
+      "title": "テスト記事 05",
+      "image": "https://placehold.co/1200x630.png",
+      "url": "https://example.com/articles/05"
+    },
+    {
+      "title": "テスト記事 06",
+      "image": "https://placehold.co/1200x630.png",
+      "url": "https://example.com/articles/06"
+    }
+  ],
+  "contact": [
+    {
+      "name": "GitHub",
+      "url": "https://example.com/github"
+    },
+    {
+      "name": "Zenn",
+      "url": "https://example.com/zenn"
+    },
+    {
+      "name": "X",
+      "url": "https://example.com/x"
+    }
+  ],
+  "skill": [
+    {
+      "name": "TypeScript",
+      "level": 10
+    },
+    {
+      "name": "React",
+      "level": 8
+    },
+    {
+      "name": "Three.js",
+      "level": 7
+    },
+    {
+      "name": "Go",
+      "level": 5
+    },
+    {
+      "name": "Rust",
+      "level": 4
+    },
+    {
+      "name": "Node.js",
+      "level": 9
+    },
+    {
+      "name": "PostgreSQL",
+      "level": 6
+    },
+    {
+      "name": "Docker",
+      "level": 3
+    }
+  ]
+}
