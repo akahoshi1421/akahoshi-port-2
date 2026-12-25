@@ -1,33 +1,73 @@
 import type { ReactNode } from "react";
-import { DETAIL, WORKS, WORK_COUNT } from "../core/layout";
-import { type Bridge, Monitor, OpenButton } from "./parts";
+import content from "../content.json";
+import { DETAIL, SKILL_STEPS, WORKS } from "../core/layout";
+import { type Bridge, Monitor, OpenButton, focusProps } from "./parts";
 
-// 各モニターの中身
-// ponytail: 中身はまだ仮置きで、canvas 側(sections.ts、works.ts)に描いている文字を手で写している。
-// 実際の文章と画像を入れるときに、canvas と DOM が同じデータを読む形にする
-type Props = { open: readonly number[]; bridge: Bridge };
+// 各モニターの中身。canvas 側(sections.ts、works.ts)と同じ content.json を読む
+// ponytail: 画像は canvas にだけ出している。画像の説明文を JSON に持たせたら、ここにも img を出す
+type Props = { id: number; open: readonly number[]; bridge: Bridge };
 
-const labels = (count: number, label: (k: number) => string): ReactNode => (
+const paragraphs = (text: string[]): ReactNode => text.map((t, k) => <p key={k}>{t}</p>);
+
+// リンクの一覧。別のタブで開く
+type LinksProps = { id: number; bridge: Bridge; items: { label: string; url: string }[] };
+const Links = ({ id, bridge, items }: LinksProps): ReactNode => (
   <ul>
-    {Array.from({ length: count }, (_, k) => (
-      <li key={k}>{label(k)}</li>
+    {items.map(({ label, url }) => (
+      <li key={url}>
+        <a href={url} target="_blank" rel="noreferrer" {...focusProps(bridge, id, null)}>
+          {label}
+        </a>
+      </li>
     ))}
   </ul>
 );
-const numbered = (name: string) => (k: number) => `${name} 0${k + 1}`;
 
-const Profile = (): ReactNode => <p>HIROKI AKAHOSHI</p>;
-const Career = (): ReactNode => labels(7, () => "20XX");
-const Output = (): ReactNode => null; // いまは画像の枠だけ
-const Contact = (): ReactNode => labels(3, numbered("LINK"));
-const Skill = (): ReactNode => labels(8, numbered("SKILL"));
+const Profile = (): ReactNode => (
+  <>
+    <p>{content.profile.name}</p>
+    {paragraphs(content.profile.text)}
+  </>
+);
+const Career = (): ReactNode => (
+  <ul>
+    {content.career.map(({ year, title, text }) => (
+      <li key={year + title}>
+        <h3>
+          {year} {title}
+        </h3>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ul>
+);
+const Output = ({ id, bridge }: Props): ReactNode => (
+  <Links
+    id={id}
+    bridge={bridge}
+    items={content.output.map(({ title, url }) => ({ label: title, url }))}
+  />
+);
+const Contact = ({ id, bridge }: Props): ReactNode => (
+  <Links
+    id={id}
+    bridge={bridge}
+    items={content.contact.map(({ name, url }) => ({ label: name, url }))}
+  />
+);
+const Skill = (): ReactNode => (
+  <ul>
+    {content.skill.map(({ name, level }) => (
+      <li key={name}>
+        {name}: {level} / {SKILL_STEPS}
+      </li>
+    ))}
+  </ul>
+);
 
 // 制作物: 作品ごとに、詳細モニターを開くボタン。開いている詳細は、その下に続ける
 function Works({ open, bridge }: Props): ReactNode {
-  const works = Array.from({ length: WORK_COUNT }, (_, k) => ({
-    id: DETAIL + k,
-    title: numbered("WORK")(k),
-  }));
+  const works = content.works.map((work, k) => ({ ...work, id: DETAIL + k }));
   return (
     <>
       <ul>
@@ -41,8 +81,15 @@ function Works({ open, bridge }: Props): ReactNode {
       </ul>
       {works
         .filter(({ id }) => open.includes(id))
-        .map(({ id, title }) => (
-          <Monitor key={id} id={id} title={title} heading="h3" bridge={bridge} />
+        .map(({ id, title, tags, text }) => (
+          <Monitor key={id} id={id} title={title} heading="h3" bridge={bridge}>
+            <ul>
+              {tags.map((tag) => (
+                <li key={tag}>{tag}</li>
+              ))}
+            </ul>
+            {paragraphs(text)}
+          </Monitor>
         ))}
     </>
   );

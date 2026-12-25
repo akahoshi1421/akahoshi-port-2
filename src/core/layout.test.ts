@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { inPolygon } from "./hit";
 import * as L from "./layout";
 
@@ -53,26 +53,35 @@ describe("メインのボタン", () => {
 });
 
 describe("制作物の六角形", () => {
-  const xs = L.WORK_HEXES.flatMap((w) => w.pts.map((p) => p[0]));
-  const ys = L.WORK_HEXES.flatMap((w) => w.pts.map((p) => p[1]));
+  // テストの中で作る(describe の直下で作ると、どのテストが確かめた計算なのかを mutator がたどれない)
+  let hexes: ReturnType<typeof L.workHexes>, xs: number[], ys: number[];
+  beforeEach(() => {
+    hexes = L.workHexes(6);
+    xs = hexes.flatMap((w) => w.pts.map((p) => p[0]));
+    ys = hexes.flatMap((w) => w.pts.map((p) => p[1]));
+  });
   it("左端 60 からスクロールバー手前 1610 までを、2 列でちょうど使う", () => {
-    expect(L.WORK_HEXES).toHaveLength(L.WORK_COUNT);
+    expect(hexes).toHaveLength(6);
     expect(Math.min(...xs)).toBeCloseTo(60, 6);
     expect(Math.max(...xs)).toBeCloseTo(1610, 6);
   });
-  it("上端は 300、下端は WORKS_BOTTOM", () => {
+  it("上端は 300、下端は worksBottom", () => {
     expect(Math.min(...ys)).toBeCloseTo(300, 6);
-    expect(Math.max(...ys)).toBeCloseTo(L.WORKS_BOTTOM, 6);
+    expect(Math.max(...ys)).toBeCloseTo(L.worksBottom(6), 6);
+  });
+  it("作品が奇数個でも、下端は最後の六角形の下の辺", () => {
+    const last = Math.max(...L.workHexes(5).flatMap((w) => w.pts.map((p) => p[1])));
+    expect(L.worksBottom(5)).toBeCloseTo(last, 6);
   });
   it("頂点は中心から HEX_R の距離に 6 つ", () => {
-    for (const { cx, cy, pts } of L.WORK_HEXES) {
+    for (const { cx, cy, pts } of hexes) {
       expect(pts).toHaveLength(6);
       for (const [x, y] of pts) expect(Math.hypot(x - cx, y - cy)).toBeCloseTo(L.HEX_R, 6);
     }
   });
   it("隣り合う六角形は、辺と辺の間に HEX_GAP だけ空けて噛み合う", () => {
     const dist = (a: number, b: number) =>
-      Math.hypot(L.WORK_HEXES[a].cx - L.WORK_HEXES[b].cx, L.WORK_HEXES[a].cy - L.WORK_HEXES[b].cy);
+      Math.hypot(hexes[a].cx - hexes[b].cx, hexes[a].cy - hexes[b].cy);
     for (const [a, b] of [
       [0, 1], // 右下の隣
       [1, 2], // 左下の隣
@@ -85,14 +94,14 @@ describe("制作物の六角形", () => {
 
 describe("subButtons", () => {
   it("ふつうのセクションは戻るボタンだけ", () => {
-    expect(L.subButtons(3)).toEqual([{ i: 3, pts: L.BACK }]);
-    expect(L.subButtons(L.DETAIL + 2)).toEqual([{ i: L.DETAIL + 2, pts: L.BACK }]);
+    expect(L.subButtons(3, 4)).toEqual([{ i: 3, pts: L.BACK }]);
+    expect(L.subButtons(L.DETAIL + 2, 4)).toEqual([{ i: L.DETAIL + 2, pts: L.BACK }]);
   });
   it("制作物は、戻るボタンのあとに作品の詳細を開く六角形が並ぶ", () => {
-    const btns = L.subButtons(L.WORKS);
+    const btns = L.subButtons(L.WORKS, 4);
     expect(btns[0]).toEqual({ i: L.WORKS, pts: L.BACK });
     expect(btns.slice(1)).toEqual(
-      L.WORK_HEXES.map((w, k) => ({ i: L.DETAIL + k, pts: w.pts, scrolls: true })),
+      L.workHexes(4).map((w, k) => ({ i: L.DETAIL + k, pts: w.pts, scrolls: true })),
     );
   });
   it("詳細の番号はセクションの番号と重ならない", () => {

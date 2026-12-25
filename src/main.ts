@@ -1,10 +1,12 @@
 import * as THREE from "three";
 import { MAIN_HH } from "./core/config";
-import { MAIN_BUTTONS, MAIN_W, PANEL_H, SUB_W, subButtons } from "./core/layout";
+import { MAIN_BUTTONS, MAIN_W, PANEL_H, SECTIONS, SUB_W, subButtons } from "./core/layout";
 import { createMonitors } from "./core/monitors";
 import { facing, fovFor, stepOpen } from "./core/view";
 import { mountA11y } from "./a11y/App";
+import content from "./content.json";
 import { addHud } from "./hud";
+import { whenImageLoads } from "./image";
 import { bindInput } from "./input";
 import { type Panel, makePanel, shape } from "./panel";
 import { drawMain, drawSub } from "./screens";
@@ -38,7 +40,7 @@ function make(i: number, isOpen: (i: number) => boolean): Panel {
     i < 0
       ? makePanel([MAIN_W, PANEL_H], MAIN_HH, anisotropy, (q) => drawMain(q, isOpen))
       : makePanel([SUB_W, PANEL_H], MAIN_HH, anisotropy, (q) => drawSub(q, i, isOpen));
-  p.btns = i < 0 ? MAIN_BUTTONS : subButtons(i);
+  p.btns = i < 0 ? MAIN_BUTTONS : subButtons(i, content.works.length);
   scene.add(p.mesh);
   return p;
 }
@@ -54,18 +56,19 @@ mountA11y(document.getElementById("a11y")!, {
   ...bindInput({ el, camera, view, monitors }),
 });
 
-// canvas に描く文字のフォントを待つ(読めなくても代替フォントで続行)。
-// 日本語フォントは文字ごとに分割配信されるので、使う文字を渡して読み込む
-// ponytail: 使う文字を手で並べている。本文が入ったら、中身のデータから文字を集める
-await Promise.race([
-  document.fonts
-    .load(
-      '900 80px "Noto Serif JP"',
-      "HIROKI AKAHOSHI MONITOR 0123456789-NESW 自己紹介制作物キャリアアウトプット連絡先スキル戻る",
-    )
-    .catch(() => {}),
-  new Promise((r) => setTimeout(r, 3000)),
-]);
+// 画像やフォントがあとから読めたら、モニターを描き直す
+const redraw = (): void => {
+  for (const p of monitors.panels()) p.dirty = true;
+};
+whenImageLoads(redraw);
+
+// canvas に描く文字のフォントを待つ(3 秒たっても読めなければ、代替フォントで続行して、読めたら描き直す)。
+// 日本語フォントは文字ごとに分割配信されるので、使う文字を渡して読み込む。中身の文字は content.json から集める
+const UI_CHARS = "MONITOR 0123456789-NESW BACK 自己紹介制作物キャリアアウトプット連絡先スキル戻る";
+const chars = [...new Set(UI_CHARS + JSON.stringify([SECTIONS, content]))].join("");
+const fonts = document.fonts.load('900 80px "Noto Serif JP"', chars).catch(() => {});
+await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]);
+void fonts.then(redraw);
 
 const flowGround = addWorld(scene);
 addHud(scene, anisotropy);

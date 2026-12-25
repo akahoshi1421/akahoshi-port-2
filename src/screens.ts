@@ -1,3 +1,4 @@
+import content from "./content.json";
 import * as L from "./core/layout";
 import { thumb } from "./core/view";
 import { type Ctx, box, frame, ink, ring, text, withAccent } from "./draw";
@@ -38,8 +39,8 @@ function header(x: Ctx, p: Panel, big: string, small: string): void {
   x.roundRect(80, 80, 1000, 150, 75);
   x.stroke();
   x.letterSpacing = "4px";
-  text(x, big, 130, 158, 96);
-  text(x, small, 160 + x.measureText(big).width, 174, 48);
+  text(x, big, 130, 158, 96, "left", 900); // 長い題名は枠に収まるように詰める
+  text(x, small, 160 + Math.min(x.measureText(big).width, 900), 174, 48);
   box(x, L.BACK, p.hover === p.btns[0]);
   text(x, "戻る", 1310, 136, 56, "center");
   x.letterSpacing = "8px";
@@ -81,5 +82,5 @@ function drawPanel(p: Panel, big: string, small: string, content: Content, isOpe
 export function drawSub(p: Panel, i: number, isOpen: IsOpen): void {
   const n = i - L.DETAIL;
   if (n < 0) drawPanel(p, L.SECTIONS[i][1], L.SECTIONS[i][0], CONTENT[i], isOpen);
-  else withAccent(RED, () => drawPanel(p, "WORK 0" + (n + 1), "", detail, isOpen));
+  else withAccent(RED, () => drawPanel(p, content.works[n].title, "", (x) => detail(x, n), isOpen));
 }

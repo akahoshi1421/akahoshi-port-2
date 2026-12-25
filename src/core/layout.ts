@@ -58,25 +58,28 @@ export const BACK: Pt[] = [
 export const HEX_GAP = 26,
   HEX_R = (1550 - HEX_GAP * 0.866) / 3.5,
   HEX_HH = (HEX_R * Math.sqrt(3)) / 2,
-  HEX_PITCH = 2 * HEX_HH + HEX_GAP,
-  WORK_COUNT = 6;
-export const WORK_HEXES = Array.from({ length: WORK_COUNT }, (_, i) => {
-  const col = i % 2,
-    cx = 60 + HEX_R + col * (1.5 * HEX_R + HEX_GAP * 0.866),
-    cy = 300 + HEX_HH + (i >> 1) * HEX_PITCH + (col * HEX_PITCH) / 2;
-  const pts = [0, 1, 2, 3, 4, 5].map((j): Pt => [
-    cx + HEX_R * Math.cos((j * Math.PI) / 3),
-    cy + HEX_R * Math.sin((j * Math.PI) / 3),
-  ]);
-  return { cx, cy, pts };
-});
-// 六角形の並びの下端
-export const WORKS_BOTTOM = 300 + 2 * HEX_HH + (Math.ceil(WORK_COUNT / 2) - 0.5) * HEX_PITCH;
+  HEX_PITCH = 2 * HEX_HH + HEX_GAP;
+// 作品 n 個ぶんの六角形
+export const workHexes = (n: number) =>
+  Array.from({ length: n }, (_, i) => {
+    const col = i % 2,
+      cx = 60 + HEX_R + col * (1.5 * HEX_R + HEX_GAP * 0.866),
+      cy = 300 + HEX_HH + (i >> 1) * HEX_PITCH + (col * HEX_PITCH) / 2;
+    const pts = [0, 1, 2, 3, 4, 5].map((j): Pt => [
+      cx + HEX_R * Math.cos((j * Math.PI) / 3),
+      cy + HEX_R * Math.sin((j * Math.PI) / 3),
+    ]);
+    return { cx, cy, pts };
+  });
+// 作品 n 個ぶんの六角形の並びの下端(i 番目の六角形は、半段 × i だけ下がる)
+export const worksBottom = (n: number): number => 300 + 2 * HEX_HH + ((n - 1) / 2) * HEX_PITCH;
 
-// i 番のモニターのボタン。先頭は必ず戻るボタン。制作物では六角形が詳細を開くボタンになる
-export function subButtons(i: number): Button[] {
+// i 番のモニターのボタン。先頭は必ず戻るボタン。制作物では、作品の数だけ並ぶ六角形が詳細を開くボタンになる
+export function subButtons(i: number, workCount: number): Button[] {
   const back: Button = { i, pts: BACK };
   return i === WORKS
-    ? [back, ...WORK_HEXES.map((w, k) => ({ i: DETAIL + k, pts: w.pts, scrolls: true }))]
+    ? [back, ...workHexes(workCount).map((w, k) => ({ i: DETAIL + k, pts: w.pts, scrolls: true }))]
     : [back];
 }
+
+export const SKILL_STEPS = 12; // スキルのゲージのマス数
