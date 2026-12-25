@@ -64,6 +64,17 @@ export const stroke = (x: Ctx, pts: Pt[], w = 5): void => {
   x.stroke();
 };
 
+// ボタン b が、番号 id のボタンか
+export const hits = (b: { i: number } | null, id: number): boolean => b?.i === id;
+
+// ホバー中のボタンや、開いている作品に重ねる薄い塗り
+export function tint(x: Ctx, pts: Pt[]): void {
+  x.save();
+  x.globalAlpha = 0.22;
+  x.fill(poly(pts));
+  x.restore();
+}
+
 // キーボードのフォーカスの印。開いているボタン(縁色の塗り)の上でも見分けられるよう、縁色とは別の色の太い線にする
 export function ring(x: Ctx, pts: Pt[]): void {
   x.save();

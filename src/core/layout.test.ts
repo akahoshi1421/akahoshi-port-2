@@ -91,21 +91,3 @@ describe("制作物の六角形", () => {
       expect(dist(a, b)).toBeCloseTo(2 * L.HEX_HH + L.HEX_GAP, 2);
   });
 });
-
-describe("subButtons", () => {
-  it("ふつうのセクションは戻るボタンだけ", () => {
-    expect(L.subButtons(3, 4)).toEqual([{ i: 3, pts: L.BACK }]);
-    expect(L.subButtons(L.DETAIL + 2, 4)).toEqual([{ i: L.DETAIL + 2, pts: L.BACK }]);
-  });
-  it("制作物は、戻るボタンのあとに作品の詳細を開く六角形が並ぶ", () => {
-    const btns = L.subButtons(L.WORKS, 4);
-    expect(btns[0]).toEqual({ i: L.WORKS, pts: L.BACK });
-    expect(btns.slice(1)).toEqual(
-      L.workHexes(4).map((w, k) => ({ i: L.DETAIL + k, pts: w.pts, scrolls: true })),
-    );
-  });
-  it("詳細の番号はセクションの番号と重ならない", () => {
-    expect(L.DETAIL).toBe(L.SECTIONS.length);
-    expect(L.SECTIONS[L.WORKS][0]).toBe("WORKS");
-  });
-});

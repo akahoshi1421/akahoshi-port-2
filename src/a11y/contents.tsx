@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import content from "../content.json";
-import { DETAIL, SKILL_STEPS, WORKS } from "../core/layout";
+import { DETAIL, LINK, SKILL_STEPS, WORKS } from "../core/layout";
 import { type Bridge, Monitor, OpenButton, focusProps } from "./parts";
 
 // 各モニターの中身。canvas 側(sections.ts、works.ts)と同じ content.json を読む
@@ -9,13 +9,13 @@ type Props = { id: number; open: readonly number[]; bridge: Bridge };
 
 const paragraphs = (text: string[]): ReactNode => text.map((t, k) => <p key={k}>{t}</p>);
 
-// リンクの一覧。別のタブで開く
+// リンクの一覧。別のタブで開く。フォーカスが来たら、canvas 側の同じ並び順のボタンに印が付く
 type LinksProps = { id: number; bridge: Bridge; items: { label: string; url: string }[] };
 const Links = ({ id, bridge, items }: LinksProps): ReactNode => (
   <ul>
-    {items.map(({ label, url }) => (
+    {items.map(({ label, url }, k) => (
       <li key={url}>
-        <a href={url} target="_blank" rel="noreferrer" {...focusProps(bridge, id, null)}>
+        <a href={url} target="_blank" rel="noreferrer" {...focusProps(bridge, id, LINK + k)}>
           {label}
         </a>
       </li>

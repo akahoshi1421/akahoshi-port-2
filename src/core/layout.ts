@@ -1,7 +1,8 @@
 // 画面の割り付け: モニターの番号、canvas の大きさ、押せる範囲。描画にも当たり判定にも使う
 export type Pt = [number, number];
-// 押せる範囲。i は開閉する相手のモニターの番号。scrolls つきは中身と一緒にスクロールする
-export type Button = { i: number; pts: Pt[]; scrolls?: boolean };
+// 押せる範囲。i は開閉する相手のモニターの番号。scrolls つきは中身と一緒にスクロールする。
+// href つきはリンクで、押すとその URL を開く(i は LINK + 並び順で、モニターの番号とは重ならない)
+export type Button = { i: number; pts: Pt[]; scrolls?: boolean; href?: string };
 
 // モニターの番号: 0〜5 がセクション、DETAIL 以降が制作物の詳細(DETAIL + 作品番号)
 export const SECTIONS = [
@@ -12,8 +13,11 @@ export const SECTIONS = [
   ["CONTACT", "連絡先"],
   ["SKILL", "スキル"],
 ];
-export const WORKS = 1;
+export const WORKS = 1,
+  OUTPUT = 3,
+  CONTACT = 4;
 export const DETAIL = SECTIONS.length;
+export const LINK = 1000;
 
 export const MAIN_W = 1440,
   SUB_W = 1680,
@@ -74,12 +78,50 @@ export const workHexes = (n: number) =>
 // 作品 n 個ぶんの六角形の並びの下端(i 番目の六角形は、半段 × i だけ下がる)
 export const worksBottom = (n: number): number => 300 + 2 * HEX_HH + ((n - 1) / 2) * HEX_PITCH;
 
-// i 番のモニターのボタン。先頭は必ず戻るボタン。制作物では、作品の数だけ並ぶ六角形が詳細を開くボタンになる
-export function subButtons(i: number, workCount: number): Button[] {
-  const back: Button = { i, pts: BACK };
-  return i === WORKS
-    ? [back, ...workHexes(workCount).map((w, k) => ({ i: DETAIL + k, pts: w.pts, scrolls: true }))]
-    : [back];
+// アウトプットのカード。2 列に並べる。k 番目のカードの左上、n 枚ぶんの並びの下端、カードの形
+export const CARD_W = 725,
+  CARD_H = 480;
+export const cardAt = (k: number): Pt => [100 + (k % 2) * 755, 290 + (k >> 1) * 510];
+export const cardsBottom = (n: number): number => 260 + Math.ceil(n / 2) * 510;
+const cardPts = (k: number): Pt[] => {
+  const [x, y] = cardAt(k);
+  return [
+    [x, y],
+    [x + CARD_W, y],
+    [x + CARD_W, y + CARD_H],
+    [x, y + CARD_H],
+  ];
+};
+
+// 連絡先: 噛み合う 3 つのブロック。pts は形、(tx, ty) は文字の位置
+// ponytail: 形を 3 つぶんしか決めていないので、4 件目からは出ない。増やすなら並べ方を決める
+// prettier-ignore
+export const CONTACT_BLOCKS: { pts: Pt[]; tx: number; ty: number }[] = [
+  { pts: [[500, 320], [1180, 320], [1180, 640], [1010, 810], [670, 810], [500, 640]], tx: 840, ty: 520 },
+  { pts: [[120, 880], [560, 880], [780, 1100], [780, 1440], [120, 1440]], tx: 430, ty: 1180 },
+  { pts: [[1560, 880], [1120, 880], [900, 1100], [900, 1440], [1560, 1440]], tx: 1250, ty: 1180 },
+];
+
+// モニターの中に並ぶものの数とリンク先(中身のデータから渡す)
+export type Items = { works: number; output: string[]; contact: string[] };
+const link = (href: string, k: number, pts: Pt[]): Button => ({
+  i: LINK + k,
+  pts,
+  scrolls: true,
+  href,
+});
+// 戻るボタンのほかに置くボタン。制作物は詳細を開く六角形、アウトプットと連絡先はリンク
+const EXTRA: Record<number, ((items: Items) => Button[]) | undefined> = {
+  [WORKS]: ({ works }) =>
+    workHexes(works).map((w, k) => ({ i: DETAIL + k, pts: w.pts, scrolls: true })),
+  [OUTPUT]: ({ output }) => output.map((href, k) => link(href, k, cardPts(k))),
+  [CONTACT]: ({ contact }) =>
+    contact.slice(0, CONTACT_BLOCKS.length).map((href, k) => link(href, k, CONTACT_BLOCKS[k].pts)),
+};
+
+// i 番のモニターのボタン。先頭は必ず戻るボタン
+export function subButtons(i: number, items: Items): Button[] {
+  return [{ i, pts: BACK }, ...(EXTRA[i]?.(items) ?? [])];
 }
 
 export const SKILL_STEPS = 12; // スキルのゲージのマス数

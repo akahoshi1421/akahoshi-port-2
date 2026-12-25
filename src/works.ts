@@ -1,6 +1,6 @@
 import content from "./content.json";
-import { type Button, DETAIL, workHexes, worksBottom } from "./core/layout";
-import { type Ctx, box, poly, prose, ring, text } from "./draw";
+import { DETAIL, workHexes, worksBottom } from "./core/layout";
+import { type Ctx, box, hits, prose, ring, text, tint } from "./draw";
 import { image } from "./image";
 import type { Panel } from "./panel";
 
@@ -17,23 +17,16 @@ function tags(x: Ctx, cx: number, cy: number, names: string[]): void {
   });
 }
 
-// ボタン b が id 番のモニターを開くボタンか
-const opens = (b: Button | null, id: number): boolean => b?.i === id;
-
 // 制作物: 六角形を 2 列で噛み合わせる。中は題名・画像・タグ。押すと詳細モニターが開く
 export function works(x: Ctx, p: Panel, isOpen: (i: number) => boolean): number {
   workHexes(content.works.length).forEach(({ cx, cy, pts }, i) => {
     const work = content.works[i];
     box(x, pts);
-    if (opens(p.hover, DETAIL + i) || isOpen(DETAIL + i)) {
-      x.globalAlpha = 0.22; // ホバー中・開いている作品
-      x.fill(poly(pts));
-      x.globalAlpha = 1;
-    }
+    if (hits(p.hover, DETAIL + i) || isOpen(DETAIL + i)) tint(x, pts); // ホバー中・開いている作品
     text(x, work.title, cx, cy - 285, 54, "center", 500);
     image(x, [cx - 260, cy - 235, 520, 292], work.image); // 画像(16:9)
     tags(x, cx, cy, work.tags);
-    if (opens(p.focus, DETAIL + i)) ring(x, pts);
+    if (hits(p.focus, DETAIL + i)) ring(x, pts);
   });
   return worksBottom(content.works.length);
 }
