@@ -1,4 +1,4 @@
-import { BLACK, FONT, ORANGE } from "./theme";
+import { BLACK, FONT, GREEN, ORANGE } from "./theme";
 import type { Pt } from "./core/layout";
 
 export type Ctx = CanvasRenderingContext2D;
@@ -40,6 +40,15 @@ export const stroke = (x: Ctx, pts: Pt[], w = 5): void => {
   for (const [a, b] of pts) x.lineTo(a, b);
   x.stroke();
 };
+
+// キーボードのフォーカスの印。開いているボタン(縁色の塗り)の上でも見分けられるよう、縁色とは別の色の太い線にする
+export function ring(x: Ctx, pts: Pt[]): void {
+  x.save();
+  x.strokeStyle = GREEN;
+  x.lineWidth = 16;
+  x.stroke(poly(pts));
+  x.restore();
+}
 
 // 面取りした角に斜めに置く MONITOR タグ。s = 1 は右上、-1 は左下
 function tag(x: Ctx, cx: number, cy: number, s: number, k: number): void {

@@ -1,5 +1,5 @@
-import { DETAIL, WORKS_BOTTOM, WORK_HEXES } from "./core/layout";
-import { type Ctx, box, poly, text } from "./draw";
+import { type Button, DETAIL, WORKS_BOTTOM, WORK_HEXES } from "./core/layout";
+import { type Ctx, box, poly, ring, text } from "./draw";
 import type { Panel } from "./panel";
 import { bar, image } from "./placeholder";
 
@@ -15,11 +15,14 @@ function tags(x: Ctx, cx: number, cy: number): void {
   }
 }
 
+// ボタン b が id 番のモニターを開くボタンか
+const opens = (b: Button | null, id: number): boolean => b?.i === id;
+
 // 制作物: 六角形を 2 列で噛み合わせる。中は画像とタグ。押すと詳細モニターが開く
 export function works(x: Ctx, p: Panel, isOpen: (i: number) => boolean): number {
   WORK_HEXES.forEach(({ cx, cy, pts }, i) => {
     box(x, pts);
-    if (p.hover?.i === DETAIL + i || isOpen(DETAIL + i)) {
+    if (opens(p.hover, DETAIL + i) || isOpen(DETAIL + i)) {
       x.globalAlpha = 0.22; // ホバー中・開いている作品
       x.fill(poly(pts));
       x.globalAlpha = 1;
@@ -27,6 +30,7 @@ export function works(x: Ctx, p: Panel, isOpen: (i: number) => boolean): number 
     text(x, "WORK 0" + (i + 1), cx, cy - 285, 54, "center");
     image(x, [cx - 260, cy - 235, 520, 292], 44); // 画像(16:9)
     tags(x, cx, cy);
+    if (opens(p.focus, DETAIL + i)) ring(x, pts);
   });
   return WORKS_BOTTOM;
 }

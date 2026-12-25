@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { MAIN_HH, R } from "./config";
 import { PANEL_H } from "./layout";
-import { dragToScroll, facing, fovFor, stepOpen, thumb } from "./view";
+import { dragToScroll, facing, fovFor, scrollToShow, stepOpen, thumb } from "./view";
 
 describe("fovFor", () => {
   it("横長の画面では縦 56°", () => {
@@ -64,5 +64,22 @@ describe("thumb", () => {
   it("スクロール量に比例して動き、最後まで行くとバーの下端に着く", () => {
     expect(thumb(270, 1000, 500, 1000)).toEqual([520, 500]);
     expect(thumb(270, 1000, 1000, 1000)).toEqual([770, 500]);
+  });
+});
+
+describe("scrollToShow", () => {
+  // 見える範囲(250〜1656)の真ん中は 953
+  const at = (y: number): [number, number][] => [
+    [100, y - 30],
+    [300, y - 30],
+    [200, y + 60],
+  ];
+  it("多角形の中心が、見える範囲の真ん中に来る量を返す", () => {
+    expect(scrollToShow(at(1500), 2000)).toBe(547);
+    expect(scrollToShow(at(953.5), 2000)).toBe(0.5);
+  });
+  it("もう見えている位置より上へは戻さず、最大量も越えない", () => {
+    expect(scrollToShow(at(400), 2000)).toBe(0);
+    expect(scrollToShow(at(1500), 300)).toBe(300);
   });
 });

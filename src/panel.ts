@@ -11,6 +11,7 @@ export type Panel = Monitor & {
   base: number[]; // 平らなときの頂点の x, y(球面上の弧長)
   btns: Button[];
   hover: Button | null;
+  focus: Button | null; // キーボードのフォーカスがあるボタン
   max: number; // スクロールできる最大量。0 ならスクロールなし
   shown: number; // いまメッシュに反映されている開き具合。-1 = 作り直しが必要
 };
@@ -48,6 +49,7 @@ export function makePanel(
     v: 0,
     btns: [],
     hover: null,
+    focus: null,
     scroll: 0,
     max: 0,
     t: 0,

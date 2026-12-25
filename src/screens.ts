@@ -1,6 +1,6 @@
 import * as L from "./core/layout";
 import { thumb } from "./core/view";
-import { type Ctx, box, frame, ink, text, withAccent } from "./draw";
+import { type Ctx, box, frame, ink, ring, text, withAccent } from "./draw";
 import type { Panel } from "./panel";
 import { career, contact, output, profile, skill } from "./sections";
 import { RED } from "./theme";
@@ -25,6 +25,7 @@ export function drawMain(p: Panel, isOpen: IsOpen): void {
       text(x, b.jp, b.tx, b.ty - 22, 76, "center");
       x.letterSpacing = "8px";
       text(x, b.name, b.tx + 4, b.ty + 58, 32, "center");
+      if (p.focus === b) ring(x, b.pts);
     }
   });
   p.tex.needsUpdate = true;
@@ -43,6 +44,7 @@ function header(x: Ctx, p: Panel, big: string, small: string): void {
   text(x, "戻る", 1310, 136, 56, "center");
   x.letterSpacing = "8px";
   text(x, "BACK", 1314, 187, 26, "center");
+  if (p.focus === p.btns[0]) ring(x, L.BACK);
 }
 
 function scrollbar(x: Ctx, p: Panel): void {

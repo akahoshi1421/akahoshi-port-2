@@ -2,19 +2,29 @@ import * as THREE from "three";
 import { rad } from "./core/config";
 import { buttonAt } from "./core/hit";
 import type { Button } from "./core/layout";
-import { dragToScroll } from "./core/view";
+import { dragToScroll, facing, scrollToShow } from "./core/view";
 import type { Panel } from "./panel";
 
 type Deps = {
   el: HTMLCanvasElement;
   camera: THREE.PerspectiveCamera;
   view: { target: { yaw: number; pitch: number } };
-  monitors: { panels: () => Panel[]; toggle: (i: number) => void; raise: (p: Panel) => void };
+  monitors: {
+    panels: () => Panel[];
+    get: (i: number) => Panel | undefined;
+    toggle: (i: number) => void;
+    raise: (p: Panel) => void;
+  };
 };
 type Point = { clientX: number; clientY: number };
 
-// 操作: ドラッグで視点移動、クリックでボタン、ホイールでスクロール
-export function bindInput({ el, camera, view, monitors }: Deps): void {
+// 操作: ドラッグで視点移動、クリックでボタン、ホイールでスクロール。
+// 返す関数は、キーボードの操作を canvas 側に映す(a11y 用の DOM から呼ぶ)
+export function bindInput({ el, camera, view, monitors }: Deps): {
+  showFocus: (panel: number, button: number | null) => void;
+  hideFocus: () => void;
+  scroll: (panel: number, d: number) => void;
+} {
   let drag: { x: number; y: number; moved: number; panel: Panel | null } | null = null;
   const ray = new THREE.Raycaster(),
     ptr = new THREE.Vector2();
@@ -32,14 +42,18 @@ export function bindInput({ el, camera, view, monitors }: Deps): void {
   }
 
   const cursor = (b: Button | null) => (b ? "pointer" : drag ? "grabbing" : "grab");
-  function setHover(p: Panel | null, b: Button | null): void {
+  // モニター p のボタン b だけに印を付ける(ほかの印は消す)。hover はポインター、focus はキーボードのフォーカス
+  function mark(key: "hover" | "focus", p: Panel | null, b: Button | null): void {
     for (const q of monitors.panels()) {
       const nb = q === p ? b : null;
-      if (q.hover !== nb) {
-        q.hover = nb;
+      if (q[key] !== nb) {
+        q[key] = nb;
         q.draw();
       }
     }
+  }
+  function setHover(p: Panel | null, b: Button | null): void {
+    mark("hover", p, b);
     el.style.cursor = cursor(b);
   }
 
@@ -99,4 +113,25 @@ export function bindInput({ el, camera, view, monitors }: Deps): void {
   el.addEventListener("pointercancel", () => {
     drag = null;
   });
+
+  // panel 番のモニターを手前に出して正面に捉え、その中の button 番のボタンにフォーカスの印を付ける。
+  // 隠れているボタンは見える位置までスクロールする
+  function showFocus(panel: number, button: number | null): void {
+    const p = monitors.get(panel);
+    if (!p) return;
+    const b = p.btns.find((q) => q.i === button) ?? null;
+    if (b?.scrolls) {
+      p.scroll = scrollToShow(b.pts, p.max);
+      p.dirty = true;
+    }
+    monitors.raise(p);
+    mark("focus", p, b);
+    view.target = facing(p);
+  }
+  const hideFocus = (): void => mark("focus", null, null);
+  function scroll(panel: number, d: number): void {
+    const p = monitors.get(panel);
+    if (p) scrollBy(p, d);
+  }
+  return { showFocus, hideFocus, scroll };
 }
