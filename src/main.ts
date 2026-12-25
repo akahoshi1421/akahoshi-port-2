@@ -3,6 +3,7 @@ import { MAIN_HH } from "./core/config";
 import { MAIN_BUTTONS, MAIN_W, PANEL_H, SUB_W, subButtons } from "./core/layout";
 import { createMonitors } from "./core/monitors";
 import { facing, fovFor, stepOpen } from "./core/view";
+import { mountA11y } from "./a11y/App";
 import { addHud } from "./hud";
 import { bindInput } from "./input";
 import { type Panel, makePanel, shape } from "./panel";
@@ -23,30 +24,13 @@ const renderer = createRenderer();
 renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const el = renderer.domElement;
-el.setAttribute("role", "img");
-el.setAttribute("aria-label", "全天周囲モニター風のポートフォリオ トップページ");
-document.body.append(el);
+el.setAttribute("aria-hidden", "true"); // 読み上げには、同じ内容の DOM(#a11y)を使う
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(56, 1, 0.5, 200000);
 camera.rotation.order = "YXZ";
 
-// canvas に描く文字のフォントを待つ(読めなくても代替フォントで続行)。
-// 日本語フォントは文字ごとに分割配信されるので、使う文字を渡して読み込む
-// ponytail: 使う文字を手で並べている。本文が入ったら、中身のデータから文字を集める
-await Promise.race([
-  document.fonts
-    .load(
-      '900 80px "Noto Serif JP"',
-      "HIROKI AKAHOSHI MONITOR 0123456789-NESW 自己紹介制作物キャリアアウトプット連絡先スキル戻る",
-    )
-    .catch(() => {}),
-  new Promise((r) => setTimeout(r, 3000)),
-]);
-
 const anisotropy = renderer.capabilities.getMaxAnisotropy();
-const flowGround = addWorld(scene);
-addHud(scene, anisotropy);
 
 // i 番のモニターを作る(メインは -1)
 function make(i: number, isOpen: (i: number) => boolean): Panel {
@@ -64,7 +48,27 @@ const view = { yaw: 0, pitch: 0, target: { yaw: 0, pitch: 0 } };
 const monitors = createMonitors(make, (p) => {
   view.target = facing(p);
 });
-bindInput({ el, camera, view, monitors });
+// 読み上げ用の DOM は、フォントを待たずに出す
+mountA11y(document.getElementById("a11y")!, {
+  ...monitors,
+  ...bindInput({ el, camera, view, monitors }),
+});
+
+// canvas に描く文字のフォントを待つ(読めなくても代替フォントで続行)。
+// 日本語フォントは文字ごとに分割配信されるので、使う文字を渡して読み込む
+// ponytail: 使う文字を手で並べている。本文が入ったら、中身のデータから文字を集める
+await Promise.race([
+  document.fonts
+    .load(
+      '900 80px "Noto Serif JP"',
+      "HIROKI AKAHOSHI MONITOR 0123456789-NESW 自己紹介制作物キャリアアウトプット連絡先スキル戻る",
+    )
+    .catch(() => {}),
+  new Promise((r) => setTimeout(r, 3000)),
+]);
+
+const flowGround = addWorld(scene);
+addHud(scene, anisotropy);
 
 function resize(): void {
   renderer.setSize(innerWidth, innerHeight);
@@ -74,7 +78,8 @@ function resize(): void {
 }
 addEventListener("resize", resize);
 resize();
-monitors.main.draw();
+for (const p of monitors.panels()) p.draw(); // フォントを待つあいだに開いたモニターも、読み込んだフォントで描き直す
+document.body.append(el); // 描けるようになってから画面に出す
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // モニター 1 枚の 1 フレームぶん: 開閉を進め、必要なら形を作り直して描き直す

@@ -30,6 +30,20 @@ export function createMonitors<P extends Monitor>(
   state.target = 1;
   let top = (state.order = 10);
   const panels = () => [main, ...subs.values()];
+  const get = (i: number): P | undefined => (i < 0 ? main : subs.get(i)); // メインは -1
+
+  // 開いているサブの番号(小さい順)。画面の外(a11y 用の DOM)が開閉に追従するために購読する。
+  // 変わるたびに新しい配列に置き換えるので、前の値と === で比べれば変化がわかる
+  let openIds: readonly number[] = [];
+  const listeners = new Set<() => void>();
+  function subscribe(listener: () => void): () => void {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  }
+  function notify(): void {
+    openIds = [...subs.keys()].filter(isOpen).sort((a, b) => a - b);
+    for (const listener of listeners) listener();
+  }
 
   // 重なったサブを手前に出す
   function raise(p: P): void {
@@ -85,7 +99,8 @@ export function createMonitors<P extends Monitor>(
     main.draw();
     const works: Monitor | undefined = subs.get(WORKS);
     if (i >= DETAIL && works) works.dirty = true; // 開いている作品の六角形の表示を更新
+    notify();
   }
 
-  return { main, panels, isOpen, toggle, raise };
+  return { main, panels, get, isOpen, toggle, raise, subscribe, getOpen: () => openIds };
 }

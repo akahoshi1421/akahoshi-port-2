@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
 import { MAIN_HH, R, rad } from "./config";
-import { PANEL_H } from "./layout";
+import { PANEL_H, type Pt, VIEW_BOTTOM, VIEW_TOP } from "./layout";
 
 // 縦の画角(度)。基本は 56°。縦長の画面では、メインモニターの幅が収まるように広げる
 export const fovFor = (aspect: number): number =>
@@ -24,4 +24,10 @@ export const dragToScroll = (dy: number, fov: number, viewH: number): number =>
 export function thumb(top: number, len: number, scroll: number, max: number): [number, number] {
   const size = (len * len) / (len + max);
   return [top + ((len - size) * scroll) / max, size];
+}
+
+// 多角形 pts(canvas 上の位置)の中心が、サブの中身が見える範囲の真ん中に来るスクロール量。max はスクロールできる最大量
+export function scrollToShow(pts: Pt[], max: number): number {
+  const y = pts.reduce((sum, p) => sum + p[1], 0) / pts.length;
+  return MathUtils.clamp(y - (VIEW_TOP + VIEW_BOTTOM) / 2, 0, max);
 }
