@@ -1,4 +1,4 @@
-import { BLACK, FONT, GREEN, ORANGE } from "./theme";
+import { BLACK, FONT, GREEN, ORANGE, WHITE } from "./theme";
 import type { Pt } from "./core/layout";
 import { wrap } from "./core/text";
 
@@ -38,7 +38,7 @@ export const text = (
   x.fillText(t, px, py, max);
 };
 // 文章を幅 w で折り返して書く。(px, py) は 1 行目の左端と、行の中央の高さ。段落のあいだは半行あける。
-// 書き終えた下端の y を返す
+// 題名や見出しは縁色、本文は白。書き終えた下端の y を返す
 export function prose(
   x: Ctx,
   paras: string[],
@@ -46,6 +46,8 @@ export function prose(
   size: number,
 ): number {
   const lh = size * 1.7;
+  x.save();
+  x.fillStyle = WHITE;
   x.font = `900 ${size}px ${FONT}`;
   let y = py;
   for (const para of paras) {
@@ -55,6 +57,7 @@ export function prose(
     }
     y += lh / 2;
   }
+  x.restore();
   return y - lh;
 }
 export const stroke = (x: Ctx, pts: Pt[], w = 5): void => {
