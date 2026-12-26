@@ -1,8 +1,8 @@
 {
   "profile": {
     "name": "HIROKI AKAHOSHI",
-    "image": "https://placehold.co/520x1000.png",
-    "icon": "https://placehold.co/300x300.png",
+    "image": "/images/profile.webp",
+    "icon": "/images/icon.webp",
     "text": [
       "赤星 宏樹と言います。Webフロント(TypeScript, React)メインで仕事をしていますが、最近はフルスタックな仕事に興味を持っています。",
       "AIエージェントが安定的に効率よく開発できる仕組みである「ハーネスエンジニアリング」に興味を持っており、その実現のため、会社で利用しているツールチェーンを刷新したり、高速化したりしています。",
@@ -12,7 +12,7 @@
   "works": [
     {
       "title": "Railhunt",
-      "image": "https://placehold.co/1280x720.png",
+      "image": "/images/railhunt.webp",
       "tags": [
         "TypeScript",
         "Svelte",
@@ -21,16 +21,21 @@
         "Bun",
         "ハーネスエンジニアリング"
       ],
-      "links": [],
+      "links": [
+        {
+          "name": "アプリ",
+          "url": "https://railhunt.app"
+        }
+      ],
       "text": [
-        "これはテスト作品 01 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
-        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+        "「首都圏の今日の時刻表」を利用して鉄道を乗り継ぎ、鬼と逃走者に分かれて鬼ごっこをするブラウザゲームです。",
+        "要件が複雑でコードが膨大になり、私の目が追いつかなくなることが予想されたため、とにかくAIが自走して開発できるための「ハーネスエンジニアリング」にこだわって技術選定を行ないました。"
       ]
     },
     {
       "title": "GASsma",
-      "image": "https://placehold.co/1280x720.png",
-      "tags": ["TypeScript", "Google Apps Script"],
+      "image": "/images/gassma.webp",
+      "tags": ["TypeScript", "Google Apps Script", "OSS"],
       "links": [
         {
           "name": "GitHub",
@@ -38,18 +43,18 @@
         },
         {
           "name": "リファレンス",
-          "url": "https://github.com/akahoshi1421/gassma-reference"
+          "url": "https://gassma.io"
         }
       ],
       "text": [
-        "これはテスト作品 02 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
-        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+        "スプレッドシート向けのORM風GASライブラリです。",
+        "スプレッドシートをGASで扱う(入出力)際、行列を指定して取得、更新を行います。しかし、これは数値を指定して実行するので、コードの可読性が悪く、なにより変更に弱いです。そこで、Node.jsの主要なORMの一つである「Prisma」の仕様をほぼそのまま利用できる「スプレッドシート向けORM風ライブラリ」をOSSとして自作しました。"
       ]
     },
     {
       "title": "Sage",
-      "image": "https://placehold.co/1280x720.png",
-      "tags": ["TypeScript", "Tanstack Start"],
+      "image": "/images/sage.webp",
+      "tags": ["TypeScript", "Tanstack Start", "OSS"],
       "links": [
         {
           "name": "GitHub",
@@ -57,38 +62,42 @@
         }
       ],
       "text": [
-        "これはテスト作品 03 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
-        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+        "AI時代に新しい技術を学ぶための学習支援フレームワークです。",
+        "AI時代、AIエージェントが知らない技術でもガンガンにコード書いてしまうので、人間が新しい技術を学びにくいという弊害があります。それを解消するためにTypeScriptの「型パズル」を体験的に学ぶType Challengesから着想を得た学習用フレームワークを作りました。任意の言語、フレームワークの問題集を難易度別にAIエージェントが作成します。ローカルで動作するので、学習記録をgitに残せます。"
       ]
     },
     {
-      "title": "テスト作品 04",
-      "image": "https://placehold.co/1280x720.png",
-      "tags": ["TypeScript", "Next.js"],
-      "links": [],
+      "title": "ポートフォリオ",
+      "image": "/ogp.png",
+      "tags": ["TypeScript", "React", "Three.js"],
+      "links": [
+        {
+          "name": "サイト",
+          "url": "https://akaho-kitchen.com"
+        },
+        {
+          "name": "GitHub",
+          "url": "https://github.com/akahoshi1421/akahoshi-port-2"
+        }
+      ],
       "text": [
-        "これはテスト作品 04 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
-        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+        "このサイトです。私の好きなアニメに世界観を似せています。",
+        "Three.jsで作成すると、スクリーンリーダーで読めなくなるので、a11yが下がります。その対策として、裏で見えないReactを動かし、Three.js内でボタンが押されてモニターが開くと、それに応じて裏で見えないJSXが展開されることでスクリーンリーダーに対応させています。"
       ]
     },
     {
-      "title": "テスト作品 05",
-      "image": "https://placehold.co/1280x720.png",
-      "tags": ["Python", "FastAPI", "SQLite", "Redis", "Nginx"],
-      "links": [],
+      "title": "INIAD++",
+      "image": "/images/iniad.webp",
+      "tags": ["JavaScript", "jQuery", "Chrome拡張"],
+      "links": [
+        {
+          "name": "GitHub",
+          "url": "https://github.com/akahoshi1421/INIAD-"
+        }
+      ],
       "text": [
-        "これはテスト作品 05 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
-        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
-      ]
-    },
-    {
-      "title": "テスト作品 06",
-      "image": "https://placehold.co/1280x720.png",
-      "tags": ["Swift", "SwiftUI", "Firebase"],
-      "links": [],
-      "text": [
-        "これはテスト作品 06 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
-        "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
+        "大学時代に作った大学のポータルサイト向けChrome拡張機能です。",
+        "大学が学習向けのポータルサイトを提供しており、そのサイトを多機能にするため、メモ機能やリマインド機能などを搭載する拡張機能をつくりました。最終的なダウンロード数は1000を超えていました。"
       ]
     }
   ],
