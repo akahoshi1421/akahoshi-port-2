@@ -4,7 +4,15 @@ import { ORANGE } from "./theme";
 
 const H = 0.8; // テープの太さの半分(度)
 
-// HUD の表示らしく地は透かし、オレンジの斜線と上下の罫線だけにした模様
+/**
+ * トラテープの模様のテクスチャを作る。
+ *
+ * @remarks
+ * HUD の表示らしく地は透かし、オレンジの斜線と上下の罫線だけにする。
+ *
+ * @param anisotropy - 異方性フィルタリングの強さ
+ * @returns 横に繰り返すテクスチャ
+ */
 function stripes(anisotropy: number): THREE.CanvasTexture {
   const c = document.createElement("canvas");
   c.width = c.height = 64;
@@ -24,7 +32,12 @@ function stripes(anisotropy: number): THREE.CanvasTexture {
   return tex;
 }
 
-// 仰角 e に水平に一周する帯
+/**
+ * 水平に一周する帯の形を作る。
+ *
+ * @param e - 帯の中央の仰角(度)
+ * @returns 模様が横に繰り返すように UV を振った形
+ */
 function ring(e: number): THREE.BufferGeometry {
   const pos: number[] = [],
     uv: number[] = [],
@@ -44,7 +57,12 @@ function ring(e: number): THREE.BufferGeometry {
     .setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
 }
 
-// 警告のトラテープ。メインのすぐ上と下に、水平に一周させる
+/**
+ * 警告のトラテープを作る。メインモニターのすぐ上と下に、水平に一周させる。
+ *
+ * @param anisotropy - 異方性フィルタリングの強さ
+ * @returns 上と下のテープ
+ */
 export function cautionTapes(anisotropy: number): THREE.Mesh[] {
   const mat = new THREE.MeshBasicMaterial({
     map: stripes(anisotropy),

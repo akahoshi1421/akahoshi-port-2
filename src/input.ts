@@ -18,8 +18,12 @@ type Deps = {
 };
 type Point = { clientX: number; clientY: number };
 
-// 操作: ドラッグで視点移動、クリックでボタン、ホイールでスクロール。
-// 返す関数は、キーボードの操作を canvas 側に映す(a11y 用の DOM から呼ぶ)
+/**
+ * canvas の操作を受け付ける。ドラッグで視点移動、クリックでボタン、ホイールでスクロール。
+ *
+ * @param deps - 操作を受ける canvas(el)、カメラ、視点、モニターの管理
+ * @returns キーボードの操作を canvas 側に映す関数。a11y 用の DOM から呼ぶ
+ */
 export function bindInput({ el, camera, view, monitors }: Deps): {
   showFocus: (panel: number, button: number | null) => void;
   hideFocus: () => void;
@@ -29,7 +33,12 @@ export function bindInput({ el, camera, view, monitors }: Deps): {
   const ray = new THREE.Raycaster(),
     ptr = new THREE.Vector2();
 
-  // [ポインターの下のモニター, その中のボタン]。後から開いたものが手前
+  /**
+   * ポインターの下にあるものを探す。重なっていれば、手前のモニターを選ぶ。
+   *
+   * @param e - ポインターの位置
+   * @returns [ポインターの下のモニター, その中のボタン]。なければ null
+   */
   function pick(e: Point): [Panel | null, Button | null] {
     ptr.set((e.clientX / innerWidth) * 2 - 1, 1 - (e.clientY / innerHeight) * 2);
     ray.setFromCamera(ptr, camera);
@@ -41,8 +50,20 @@ export function bindInput({ el, camera, view, monitors }: Deps): {
     return [null, null];
   }
 
+  /**
+   * カーソルの形を決める。
+   *
+   * @param b - ポインターの下のボタン。なければ null
+   * @returns CSS の cursor の値
+   */
   const cursor = (b: Button | null) => (b ? "pointer" : drag ? "grabbing" : "grab");
-  // モニター p のボタン b だけに印を付ける(ほかの印は消す)。hover はポインター、focus はキーボードのフォーカス
+  /**
+   * モニターのボタン 1 つだけに印を付け、ほかの印を消す。
+   *
+   * @param key - 印の種類。hover はポインター、focus はキーボードのフォーカス
+   * @param p - 印を付けるボタンのあるモニター。null なら、すべての印を消す
+   * @param b - 印を付けるボタン。null なら、すべての印を消す
+   */
   function mark(key: "hover" | "focus", p: Panel | null, b: Button | null): void {
     for (const q of monitors.panels()) {
       const nb = q === p ? b : null;
@@ -52,28 +73,56 @@ export function bindInput({ el, camera, view, monitors }: Deps): {
       }
     }
   }
+  /**
+   * ホバーの印とカーソルの形を、ポインターの下のものに合わせる。
+   *
+   * @param p - ポインターの下のモニター。なければ null
+   * @param b - ポインターの下のボタン。なければ null
+   */
   function setHover(p: Panel | null, b: Button | null): void {
     mark("hover", p, b);
     el.style.cursor = cursor(b);
   }
 
+  /**
+   * モニターの中身をスクロールする。スクロールできる範囲は越えない。
+   *
+   * @param p - スクロールするモニター
+   * @param d - スクロールする量(canvas 上の px)。下が正
+   */
   function scrollBy(p: Panel, d: number): void {
     const y = THREE.MathUtils.clamp(p.scroll + d, 0, p.max);
     p.dirty ||= y !== p.scroll; // 描き直しは毎フレーム 1 回にまとめる
     p.scroll = y;
   }
 
+  /**
+   * ドラッグした量だけ、視点の向かう先を動かす。
+   *
+   * @param dx - 横のドラッグ量(画面上の px)
+   * @param dy - 縦のドラッグ量(画面上の px)
+   */
   function turn(dx: number, dy: number): void {
     const k = rad(camera.fov) / innerHeight;
     view.target.yaw += dx * k;
     view.target.pitch = THREE.MathUtils.clamp(view.target.pitch + dy * k, -1.4, 1.4);
   }
 
-  // ボタンを押す。リンクは別のタブで開き、それ以外は相手のモニターを開閉する
+  /**
+   * ボタンを押す。リンクは別のタブで開き、それ以外は相手のモニターを開閉する。
+   *
+   * @param b - 押すボタン
+   */
   function press(b: Button): void {
     if (b.href) window.open(b.href, "_blank", "noopener,noreferrer");
     else monitors.toggle(b.i);
   }
+  /**
+   * クリックを処理する。ボタンの上なら押し、モニターの上なら手前に出す。
+   *
+   * @param p - クリックした場所のモニター。なければ null
+   * @param b - クリックした場所のボタン。なければ null
+   */
   function click(p: Panel | null, b: Button | null): void {
     if (b) press(b);
     else if (p) monitors.raise(p); // 重なったサブはクリックで手前へ
@@ -84,7 +133,11 @@ export function bindInput({ el, camera, view, monitors }: Deps): {
     const p = e.pointerType === "mouse" ? null : pick(e)[0]; // タッチでは、スクロールできるサブの上のドラッグをスクロールに使う
     drag = { x: e.clientX, y: e.clientY, moved: 0, panel: p?.max ? p : null };
   });
-  // ホイールは、カーソルの下のサブをスクロール
+  /**
+   * ホイールで、カーソルの下のサブモニターをスクロールする。
+   *
+   * @param e - ホイールのイベント
+   */
   const onWheel = (e: WheelEvent) => {
     const [p] = pick(e);
     if (p?.max) {
@@ -119,8 +172,16 @@ export function bindInput({ el, camera, view, monitors }: Deps): {
     drag = null;
   });
 
-  // panel 番のモニターを手前に出して正面に捉え、その中の button 番のボタンにフォーカスの印を付ける。
-  // 隠れているボタンは見える位置までスクロールする
+  /**
+   * キーボードのフォーカスを canvas に映す。
+   *
+   * @remarks
+   * モニターを手前に出して正面に捉え、その中のボタンにフォーカスの印を付ける。
+   * 隠れているボタンは、見える位置までスクロールする。
+   *
+   * @param panel - フォーカスのあるモニターの番号(メインは -1)
+   * @param button - 印を付けるボタンの番号。null なら、どのボタンにも付けない
+   */
   function showFocus(panel: number, button: number | null): void {
     const p = monitors.get(panel);
     if (!p) return;
@@ -133,7 +194,16 @@ export function bindInput({ el, camera, view, monitors }: Deps): {
     mark("focus", p, b);
     view.target = facing(p);
   }
-  const hideFocus = (): void => mark("focus", null, null);
+  /** キーボードのフォーカスの印を消す。 */
+  function hideFocus(): void {
+    mark("focus", null, null);
+  }
+  /**
+   * 番号で指したモニターの中身をスクロールする。
+   *
+   * @param panel - モニターの番号(メインは -1)
+   * @param d - スクロールする量(canvas 上の px)。下が正
+   */
   function scroll(panel: number, d: number): void {
     const p = monitors.get(panel);
     if (p) scrollBy(p, d);

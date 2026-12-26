@@ -14,6 +14,14 @@ import { addWorld } from "./world";
 
 // 色は sRGB の値をそのまま出す(シェーダーと canvas テクスチャで色がずれないように)。色を作る前に切り替える
 THREE.ColorManagement.enabled = false;
+/**
+ * WebGL のレンダラーを作る。
+ *
+ * @remarks
+ * WebGL が使えないときは、表示できないことを知らせる文を画面に出して、例外をそのまま投げる。
+ *
+ * @returns レンダラー
+ */
 function createRenderer(): THREE.WebGLRenderer {
   try {
     return new THREE.WebGLRenderer({ antialias: true });
@@ -42,7 +50,13 @@ const ITEMS = {
   links: content.works.map((w) => w.links.map((l) => l.url)),
 };
 
-// i 番のモニターを作る(メインは -1)
+/**
+ * モニターを作って、シーンに足す。
+ *
+ * @param i - モニターの番号(メインは -1)
+ * @param isOpen - 番号のモニターが開いているかを返す関数
+ * @returns モニター
+ */
 function make(i: number, isOpen: (i: number) => boolean): Panel {
   const p =
     i < 0
@@ -64,7 +78,7 @@ mountA11y(document.getElementById("a11y")!, {
   ...bindInput({ el, camera, view, monitors }),
 });
 
-// 画像やフォントがあとから読めたら、モニターを描き直す
+/** すべてのモニターを、次のフレームで描き直す。画像やフォントがあとから読めたときに呼ぶ。 */
 const redraw = (): void => {
   for (const p of monitors.panels()) p.dirty = true;
 };
@@ -82,6 +96,7 @@ void fonts.then(redraw);
 const flowGround = addWorld(scene);
 addHud(scene, anisotropy);
 
+/** レンダラーの大きさとカメラの画角を、ウィンドウの大きさに合わせる。 */
 function resize(): void {
   renderer.setSize(innerWidth, innerHeight);
   camera.aspect = innerWidth / innerHeight;
@@ -94,7 +109,11 @@ for (const p of monitors.panels()) p.draw(); // フォントを待つあいだ�
 document.body.append(el); // 描けるようになってから画面に出す
 
 const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-// モニター 1 枚の 1 フレームぶん: 開閉を進め、必要なら形を作り直して描き直す
+/**
+ * モニター 1 枚を 1 フレームぶん進める。開閉を進め、必要なら形を作り直して描き直す。
+ *
+ * @param p - 進めるモニター
+ */
 function tick(p: Panel): void {
   p.t = stepOpen(p.t, p.target, still);
   if (p.shown !== p.t) shape(p);

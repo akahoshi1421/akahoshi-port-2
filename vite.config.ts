@@ -69,7 +69,12 @@ export default defineConfig(({ mode }) => ({
     rules: {
       ...Object.fromEntries(RECOMMENDED.map((rule) => [rule, "error"])),
       "vite-plus/prefer-vite-plus-imports": "error",
-      "max-lines": ["error", { max: 150 }],
+      // TSDoc を書いても行数の上限に響かないよう、コメントは数えない
+      "max-lines": ["error", { max: 150, skipComments: true }],
+      // 分割代入の引数は、TSDoc の書き方どおり 1 つの @param で説明する(JSDoc の props.name 形式は TSDoc にない)
+      "jsdoc/require-param": ["error", { checkDestructured: false }],
+      // TSDoc にあって JSDoc にないタグ。使うものだけ足す
+      "jsdoc/check-tag-names": ["error", { definedTags: ["remarks", "typeParam"] }],
       complexity: ["error", { max: 5 }],
     },
     options: { typeAware: true, typeCheck: true },

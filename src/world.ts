@@ -3,8 +3,12 @@ import * as THREE from "three";
 const ALT = 30; // 地面からの高さ
 const HEX = 12; // 地面の六角形の幅
 
-// 外の景色: 赤い空と、地平線まで並ぶ白い六角形の地面。
-// 返す関数を毎フレーム呼ぶと、前進しているように地面が流れる
+/**
+ * 外の景色(赤い空と、地平線まで並ぶ白い六角形の地面)をシーンに足す。
+ *
+ * @param scene - 足す先のシーン
+ * @returns 地面を流す関数。毎フレーム、前のフレームからの秒数 dt を渡して呼ぶと、前進しているように見える
+ */
 export function addWorld(scene: THREE.Scene): (dt: number) => void {
   const horizon = new THREE.Color(0xff5140),
     zenith = new THREE.Color(0x5a0512);

@@ -11,7 +11,15 @@ const SCROLL: Record<string, number | undefined> = {
   PageDown: 1000,
   PageUp: -1000,
 };
-// フォーカスのあるモニターの中身を、キーでスクロールする(canvas の中身は、Tab の移動だけでは下まで見られない)
+/**
+ * フォーカスのあるモニターの中身を、キーでスクロールする。
+ *
+ * @remarks
+ * canvas の中身は、Tab の移動だけでは下まで見られない。
+ *
+ * @param e - キーを押したイベント。矢印の上下と PageUp・PageDown に応じる
+ * @param bridge - Three.js 側の窓口
+ */
 function scrollByKey(e: KeyboardEvent, bridge: Bridge): void {
   const id = document.activeElement?.closest("section")?.id; // monitor-3 など
   const d = SCROLL[e.key];
@@ -20,8 +28,16 @@ function scrollByKey(e: KeyboardEvent, bridge: Bridge): void {
   bridge.scroll(Number(id.slice("monitor-".length)), d);
 }
 
-// 画面は canvas 1 枚なので、読み上げとキーボード操作のために、同じ内容を DOM として裏に持つ。
-// 見た目は canvas が受け持つので、この DOM は画面には見せない(読み上げからは見える隠し方にしてある)
+/**
+ * 読み上げとキーボード操作のための DOM。メニューと、開いているモニターの中身を出す。
+ *
+ * @remarks
+ * 画面は canvas 1 枚なので、同じ内容を DOM として裏に持つ。
+ * 見た目は canvas が受け持つので、この DOM は画面には見せない(読み上げからは見える隠し方にしてある)。
+ *
+ * @param props - bridge は Three.js 側の窓口
+ * @returns メニューと、開いているモニター
+ */
 function App({ bridge }: { bridge: Bridge }): ReactNode {
   const open = useSyncExternalStore(bridge.subscribe, bridge.getOpen);
   useEffect(() => {
@@ -57,6 +73,12 @@ function App({ bridge }: { bridge: Bridge }): ReactNode {
   );
 }
 
+/**
+ * 読み上げとキーボード操作のための DOM を、要素の中に出す。
+ *
+ * @param root - DOM を出す先の要素
+ * @param bridge - Three.js 側の窓口
+ */
 export function mountA11y(root: HTMLElement, bridge: Bridge): void {
   createRoot(root).render(<App bridge={bridge} />);
 }

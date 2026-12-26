@@ -7,10 +7,24 @@ import { type Bridge, Monitor, OpenButton, focusProps } from "./parts";
 // ponytail: 画像は canvas にだけ出している。画像の説明文を JSON に持たせたら、ここにも img を出す
 type Props = { id: number; open: readonly number[]; bridge: Bridge };
 
+/**
+ * 文章を、段落ごとの p 要素にする。
+ *
+ * @param text - 段落ごとの文章
+ * @returns p 要素の並び
+ */
 const paragraphs = (text: string[]): ReactNode => text.map((t, k) => <p key={k}>{t}</p>);
 
-// リンクの一覧。別のタブで開く。フォーカスが来たら、canvas 側の同じ並び順のボタンに印が付く
 type LinksProps = { id: number; bridge: Bridge; items: { label: string; url: string }[] };
+/**
+ * リンクの一覧。別のタブで開く。
+ *
+ * @remarks
+ * フォーカスが来たら、canvas 側の同じ並び順のボタンに印が付く。
+ *
+ * @param props - id はリンクのあるモニターの番号、bridge は Three.js 側の窓口、items はリンクの文字と URL
+ * @returns リンクのリスト
+ */
 const Links = ({ id, bridge, items }: LinksProps): ReactNode => (
   <ul>
     {items.map(({ label, url }, k) => (
@@ -23,12 +37,22 @@ const Links = ({ id, bridge, items }: LinksProps): ReactNode => (
   </ul>
 );
 
+/**
+ * 自己紹介の中身。名前と本文。
+ *
+ * @returns 中身の要素
+ */
 const Profile = (): ReactNode => (
   <>
     <p>{content.profile.name}</p>
     {paragraphs(content.profile.text)}
   </>
 );
+/**
+ * キャリアの中身。1 件ごとに、年・見出し・説明。
+ *
+ * @returns 中身の要素
+ */
 const Career = (): ReactNode => (
   <ul>
     {content.career.map(({ year, title, text }) => (
@@ -41,6 +65,12 @@ const Career = (): ReactNode => (
     ))}
   </ul>
 );
+/**
+ * アウトプットの中身。記事へのリンクの一覧。
+ *
+ * @param props - id はこのモニターの番号、bridge は Three.js 側の窓口
+ * @returns 中身の要素
+ */
 const Output = ({ id, bridge }: Props): ReactNode => (
   <Links
     id={id}
@@ -48,6 +78,12 @@ const Output = ({ id, bridge }: Props): ReactNode => (
     items={content.output.map(({ title, url }) => ({ label: title, url }))}
   />
 );
+/**
+ * 連絡先の中身。連絡先へのリンクの一覧。
+ *
+ * @param props - id はこのモニターの番号、bridge は Three.js 側の窓口
+ * @returns 中身の要素
+ */
 const Contact = ({ id, bridge }: Props): ReactNode => (
   <Links
     id={id}
@@ -55,6 +91,11 @@ const Contact = ({ id, bridge }: Props): ReactNode => (
     items={content.contact.map(({ name, url }) => ({ label: name, url }))}
   />
 );
+/**
+ * スキルの中身。level の基準と、スキルごとの level。
+ *
+ * @returns 中身の要素
+ */
 const Skill = (): ReactNode => (
   <>
     {paragraphs(content.skillCriteria)}
@@ -68,7 +109,12 @@ const Skill = (): ReactNode => (
   </>
 );
 
-// 制作物: 作品ごとに、詳細モニターを開くボタン。開いている詳細は、その下に続ける
+/**
+ * 制作物の中身。作品ごとに、詳細モニターを開くボタンを出す。開いている詳細は、その下に続ける。
+ *
+ * @param props - open は開いているサブモニターの番号、bridge は Three.js 側の窓口
+ * @returns 中身の要素
+ */
 function Works({ open, bridge }: Props): ReactNode {
   const works = content.works.map((work, k) => ({ ...work, id: DETAIL + k }));
   return (

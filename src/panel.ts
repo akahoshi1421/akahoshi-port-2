@@ -17,7 +17,15 @@ export type Panel = Monitor & {
 };
 
 // ponytail: UI は canvas に描いて球面メッシュに貼っているだけ。ボタンごとの動きや鮮明な拡大が要るなら、メッシュ + SDF テキストへ
-// hh: 高さの半分(球面上の弧長)。幅は canvas の縦横比から決まる
+/**
+ * モニターを 1 枚作る。中身を描く canvas と、それを貼るメッシュを持つ。
+ *
+ * @param size - canvas の [幅, 高さ](px)
+ * @param hh - モニターの高さの半分(球面上の弧長)。幅は canvas の縦横比から決まる
+ * @param anisotropy - 異方性フィルタリングの強さ
+ * @param draw - モニターの中身を canvas に描く関数
+ * @returns 閉じた状態のモニター
+ */
 export function makePanel(
   [cw, ch]: [cw: number, ch: number],
   hh: number,
@@ -72,7 +80,11 @@ export function makePanel(
   return p;
 }
 
-// メッシュを、モニター球の表面の一区画の形にする(形の決め方は onCell)
+/**
+ * メッシュを、モニター球の表面の一区画の形にする。形の決め方は {@link onCell}。
+ *
+ * @param p - 形を作り直すモニター
+ */
 export function shape(p: Panel): void {
   const P = p.mesh.geometry.attributes.position,
     t = Math.max(p.t, 0.001);
