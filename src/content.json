@@ -166,32 +166,40 @@
       "level": 10
     },
     {
+      "name": "Google Apps Script",
+      "level": 10
+    },
+    {
       "name": "React",
       "level": 8
     },
     {
-      "name": "Three.js",
+      "name": "開発ツールチェーン(Oxlint / Vite / CI)",
+      "level": 8
+    },
+    {
+      "name": "テスト(Vitest / Jest / Storybook)",
       "level": 7
     },
     {
-      "name": "Go",
-      "level": 5
-    },
-    {
-      "name": "Rust",
-      "level": 4
-    },
-    {
       "name": "Node.js",
-      "level": 9
-    },
-    {
-      "name": "PostgreSQL",
       "level": 6
     },
     {
-      "name": "Docker",
-      "level": 3
+      "name": "CSS",
+      "level": 6
+    },
+    {
+      "name": "Svelte",
+      "level": 5
+    },
+    {
+      "name": "Hono / Cloudflare Workers",
+      "level": 5
+    },
+    {
+      "name": "Python",
+      "level": 4
     }
   ]
 }
