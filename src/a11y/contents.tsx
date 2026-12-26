@@ -36,7 +36,7 @@ const Career = (): ReactNode => (
         <h3>
           {year} {title}
         </h3>
-        <p>{text}</p>
+        {text && <p>{text}</p>}
       </li>
     ))}
   </ul>
