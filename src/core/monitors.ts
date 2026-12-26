@@ -1,4 +1,4 @@
-import { DETAIL, WORKS } from "./layout";
+import { parentOf } from "./layout";
 import { findSpot } from "./placement";
 
 // 開閉の管理に必要な、モニター 1 枚ぶんの状態(panel.ts の Panel がこれを満たす)
@@ -58,14 +58,17 @@ export function createMonitors<P extends Monitor>(
     return p;
   }
 
+  // 一つ上の画面(親)。親が閉じていたらメイン
+  const parent = (i: number): P => (isOpen(parentOf(i)) ? subs.get(parentOf(i))! : main);
+
   function open(i: number): void {
     const p = sub(i);
     const m: Monitor = p;
-    // 開いているサブを避けて置く(これから開く p はまだ閉じているので、相手に入らない)
+    // 親のすぐ横で、開いているモニターを避けて置く(これから開く p はまだ閉じているので、相手に入らない)
     m.place(
       ...findSpot(
-        main.hw,
-        panels().filter((q) => q !== main && q.target === 1),
+        parent(i),
+        panels().filter((q) => q.target === 1),
         random,
       ),
     );
@@ -77,28 +80,27 @@ export function createMonitors<P extends Monitor>(
     look(p); // 開いたモニターを視点の真ん中に捉える
   }
 
-  // 制作物を閉じたら、その詳細も閉じる
-  function closeDetails(): void {
-    for (const [k, q] of subs as Map<number, Monitor>) if (k >= DETAIL) q.target = 0;
+  // i 番から開いたモニター(子)を閉じる
+  // ponytail: 子だけを閉じる。3 階層にするなら、孫まで閉じるように再帰にする
+  function closeChildren(i: number): void {
+    for (const [k, q] of subs as Map<number, Monitor>) if (parentOf(k) === i) q.target = 0;
   }
-  // 一つ前の画面。作品の詳細なら制作物(開いていれば)、それ以外はメイン
-  const previous = (i: number) => (i >= DETAIL && isOpen(WORKS) ? subs.get(WORKS)! : main);
 
   function close(i: number): void {
     const m: Monitor | undefined = subs.get(i);
     if (!m) return;
     m.target = 0;
     m.hover = null;
-    if (i === WORKS) closeDetails();
-    look(previous(i)); // 戻るときは、必ず一つ前の画面へ視点を戻す
+    closeChildren(i);
+    look(parent(i)); // 戻るときは、必ず一つ前の画面(親)へ視点を戻す
   }
 
   function toggle(i: number): void {
     if (isOpen(i)) close(i);
     else open(i);
     main.draw();
-    const works: Monitor | undefined = subs.get(WORKS);
-    if (i >= DETAIL && works) works.dirty = true; // 開いている作品の六角形の表示を更新
+    const up: Monitor | undefined = subs.get(parentOf(i));
+    if (up) up.dirty = true; // 親の表示を更新(制作物なら、開いている作品の六角形)
     notify();
   }
 

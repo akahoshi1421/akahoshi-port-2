@@ -64,6 +64,9 @@ describe("subButtons", () => {
   });
   it("番号どうしは重ならない", () => {
     expect(L.DETAIL).toBe(L.SECTIONS.length);
+    // 開く元(親): セクションはメイン(-1)、作品の詳細は制作物
+    expect(L.SECTIONS.map((_, i) => L.parentOf(i))).toEqual(L.SECTIONS.map(() => -1));
+    expect([L.DETAIL, L.DETAIL + 3].map(L.parentOf)).toEqual([L.WORKS, L.WORKS]);
     expect(L.SECTIONS.map(([name]) => name).slice(L.WORKS, L.CONTACT + 1)).toEqual([
       "WORKS",
       "CAREER",
