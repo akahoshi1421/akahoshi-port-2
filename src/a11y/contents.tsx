@@ -56,13 +56,16 @@ const Contact = ({ id, bridge }: Props): ReactNode => (
   />
 );
 const Skill = (): ReactNode => (
-  <ul>
-    {content.skill.map(({ name, level }) => (
-      <li key={name}>
-        {name}: {level} / {SKILL_STEPS}
-      </li>
-    ))}
-  </ul>
+  <>
+    {paragraphs(content.skillCriteria)}
+    <ul>
+      {content.skill.map(({ name, level }) => (
+        <li key={name}>
+          {name}: {level} / {SKILL_STEPS}
+        </li>
+      ))}
+    </ul>
+  </>
 );
 
 // 制作物: 作品ごとに、詳細モニターを開くボタン。開いている詳細は、その下に続ける
