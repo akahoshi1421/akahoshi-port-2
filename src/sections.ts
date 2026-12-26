@@ -115,9 +115,13 @@ function gauge(x: Ctx, y: number, n: number): void {
   }
 }
 export function skill(x: Ctx): number {
+  // level の基準。主役ではないので、小さい白文字で先頭に 1 項目ずつ書く(prose は白で書く)
+  let top = 310;
+  for (const line of content.skillCriteria) top = prose(x, [line], [130, top, 1420], 30) + 26;
   content.skill.forEach(({ name, level }, i) => {
-    text(x, name, 130, 380 + i * 220, 60);
-    gauge(x, 380 + i * 220, level);
+    const y = top + 60 + i * 220;
+    text(x, name, 130, y, 60);
+    gauge(x, y, level);
   });
-  return 270 + content.skill.length * 220;
+  return top - 50 + content.skill.length * 220;
 }
