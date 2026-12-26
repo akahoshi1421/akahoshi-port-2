@@ -22,6 +22,13 @@ describe("wrap", () => {
   it("サロゲートペアの文字を途中で分けない", () => {
     expect(wrap("𠮷野家𠮷", 20, measure)).toEqual(["𠮷野", "家𠮷"]);
   });
+  it("改行では、幅に収まっていても行を変える。続きはまた幅で折る", () => {
+    expect(wrap("あい\nうえおかき", 30, measure)).toEqual(["あい", "うえお", "かき"]);
+  });
+  it("改行が続くところは空の行になる。改行の直後の句読点は、前の行にぶら下げない", () => {
+    expect(wrap("あ\n\nい", 30, measure)).toEqual(["あ", "", "い"]);
+    expect(wrap("あいう\n。え", 30, measure)).toEqual(["あいう", "。え"]);
+  });
 });
 
 describe("fit", () => {
