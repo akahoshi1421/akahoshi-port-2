@@ -67,9 +67,9 @@ function header(x: Ctx, p: Panel, big: string, small: string): void {
   text(x, big, 130, 158, 96, "left", 900); // 長い題名は枠に収まるように詰める
   text(x, small, 160 + Math.min(x.measureText(big).width, 900), 174, 48);
   box(x, L.BACK, p.hover === p.btns[0]);
-  text(x, "戻る", 1310, 136, 56, "center");
+  text(x, "戻る", 1295, 136, 56, "center");
   x.letterSpacing = "8px";
-  text(x, "BACK", 1314, 187, 26, "center");
+  text(x, "BACK", 1299, 187, 26, "center");
   if (p.focus === p.btns[0]) ring(x, L.BACK);
 }
 
