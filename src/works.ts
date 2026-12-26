@@ -1,13 +1,14 @@
 import content from "./content.json";
 import { DETAIL, workHexes, worksBottom } from "./core/layout";
-import { type ChipStyle, chips } from "./core/text";
+import { type Chip, type ChipStyle, chips } from "./core/text";
 import { type Ctx, box, hits, prose, ring, text, tint } from "./draw";
 import { image } from "./image";
 import type { Panel } from "./panel";
 import { FONT } from "./theme";
 
-// タグの見た目。文字の大きさ、枠の高さと線の太さ、段の送り、あとは core/text の ChipStyle
-type TagStyle = ChipStyle & { size: number; h: number; line: number; pitch: number };
+// 段に並べるものの見た目。文字の大きさ、枠の高さ、段の送り、あとは core/text の ChipStyle。タグは線の太さも
+type FlowStyle = ChipStyle & { size: number; h: number; pitch: number };
+type TagStyle = FlowStyle & { line: number };
 // 六角形の中は 3 段まで。六角形は下ほど狭いので、段ごとに上限を狭くする
 // (各段の下端での内側の幅は、上から約 664・578・493)
 const HEX_TAG: TagStyle = {
@@ -31,28 +32,78 @@ const DETAIL_TAG: TagStyle = {
   limits: [1320],
 };
 
-// タグを段に並べて描く。top は 1 段目の上端。left は、段の幅を受けて段の左端の x を返す。
-// maxRows 段より下のタグは出さない。描いた段の数を返す
-function tags(
+// 詳細に置くリンクのボタン。タグと見分けがつくよう、二重の枠で大きめにする
+const LINK_STYLE: FlowStyle = {
+  size: 44,
+  h: 96,
+  pitch: 126,
+  min: 300,
+  pad: 44,
+  gap: 30,
+  limits: [1140],
+};
+const LINK_LEFT = 360; // リンクのボタンの左端。先頭に書く「リンク:」のぶん、タグより右へ寄せる
+
+// タグやリンクを段に並べる。top は 1 段目の上端。left は、段の幅を受けて段の左端の x を返す。
+// maxRows 段より下は出さない。each で 1 つずつ描く。並べた段の数を返す
+function flow(
   x: Ctx,
   names: string[],
-  s: TagStyle,
+  s: FlowStyle,
   [top, maxRows]: [top: number, maxRows: number],
   left: (w: number) => number,
+  each: (c: Chip, tx: number, ty: number) => void,
 ): number {
   x.font = `900 ${s.size}px ${FONT}`; // 幅を測るため、先にフォントを決める
-  x.lineWidth = s.line;
   const rows = chips(names, s, (t) => x.measureText(t).width).slice(0, maxRows);
   rows.forEach((row, r) => {
-    const ty = top + r * s.pitch;
     let tx = left(row.reduce((sum, c) => sum + c.w + s.gap, -s.gap));
     for (const c of row) {
-      x.strokeRect(tx, ty, c.w, s.h);
-      text(x, c.label, tx + c.w / 2, ty + s.h / 2 + 2, s.size, "center");
+      each(c, tx, top + r * s.pitch);
+      text(x, c.label, tx + c.w / 2, top + r * s.pitch + s.h / 2 + 2, s.size, "center");
       tx += c.w + s.gap;
     }
   });
   return rows.length;
+}
+
+// タグを段に並べて描く。描いた段の数を返す
+const tags = (
+  x: Ctx,
+  names: string[],
+  s: TagStyle,
+  at: [top: number, maxRows: number],
+  left: (w: number) => number,
+): number =>
+  flow(x, names, s, at, left, (c, tx, ty) => {
+    x.lineWidth = s.line;
+    x.strokeRect(tx, ty, c.w, s.h);
+  });
+
+// 「リンク:」に続けて、リンクのボタンを段に並べて描き、押せる範囲をボタンに書き込む
+// (btns の先頭は戻るボタン)。下端の y を返す
+function links(x: Ctx, p: Panel, names: string[], top: number): number {
+  text(x, "リンク:", 180, top + LINK_STYLE.h / 2 + 2, LINK_STYLE.size);
+  let k = 0;
+  const rows = flow(
+    x,
+    names,
+    LINK_STYLE,
+    [top, Infinity],
+    () => LINK_LEFT,
+    (c, tx, ty) => {
+      const b = p.btns[++k];
+      b.pts = [
+        [tx, ty],
+        [tx + c.w, ty],
+        [tx + c.w, ty + LINK_STYLE.h],
+        [tx, ty + LINK_STYLE.h],
+      ];
+      box(x, b.pts, p.hover === b);
+      if (p.focus === b) ring(x, b.pts);
+    },
+  );
+  return top + (rows - 1) * LINK_STYLE.pitch + LINK_STYLE.h;
 }
 
 // 制作物: 六角形を 2 列で噛み合わせる。中は題名・画像・タグ。押すと詳細モニターが開く
@@ -69,10 +120,14 @@ export function works(x: Ctx, p: Panel, isOpen: (i: number) => boolean): number 
   return worksBottom(content.works.length);
 }
 
-// n 番の作品の詳細: 画像、タグ、本文(題名は見出しに出す)。タグの段が増えたぶん、本文は下がる
-export function detail(x: Ctx, n: number): number {
+// n 番の作品の詳細: 画像、タグ、リンク(あれば)、本文(題名は見出しに出す)。
+// タグとリンクの段が増えたぶん、本文は下がる
+export function detail(x: Ctx, p: Panel, n: number): number {
   const work = content.works[n];
   image(x, [140, 300, 1400, 788], work.image); // 画像(16:9)
   const rows = tags(x, work.tags, DETAIL_TAG, [1130, Infinity], () => 180);
-  return prose(x, work.text, [180, 1220 + rows * DETAIL_TAG.pitch, 1320], 52);
+  let y = 1110 + rows * DETAIL_TAG.pitch; // タグの下端
+  const names = work.links.map((l) => l.name);
+  if (names.length) y = links(x, p, names, y + 40);
+  return prose(x, work.text, [180, y + 110, 1320], 52);
 }

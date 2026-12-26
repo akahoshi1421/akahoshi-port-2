@@ -84,13 +84,23 @@ function Works({ open, bridge }: Props): ReactNode {
       </ul>
       {works
         .filter(({ id }) => open.includes(id))
-        .map(({ id, title, tags, text }) => (
+        .map(({ id, title, tags, links, text }) => (
           <Monitor key={id} id={id} title={title} heading="h3" bridge={bridge}>
             <ul>
               {tags.map((tag) => (
                 <li key={tag}>{tag}</li>
               ))}
             </ul>
+            {links.length > 0 && (
+              <>
+                <p>リンク:</p>
+                <Links
+                  id={id}
+                  bridge={bridge}
+                  items={links.map((l) => ({ label: l.name, url: l.url }))}
+                />
+              </>
+            )}
             {paragraphs(text)}
           </Monitor>
         ))}

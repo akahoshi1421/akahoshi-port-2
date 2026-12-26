@@ -82,5 +82,8 @@ function drawPanel(p: Panel, big: string, small: string, content: Content, isOpe
 export function drawSub(p: Panel, i: number, isOpen: IsOpen): void {
   const n = i - L.DETAIL;
   if (n < 0) drawPanel(p, L.SECTIONS[i][1], L.SECTIONS[i][0], CONTENT[i], isOpen);
-  else withAccent(RED, () => drawPanel(p, content.works[n].title, "", (x) => detail(x, n), isOpen));
+  else
+    withAccent(RED, () =>
+      drawPanel(p, content.works[n].title, "", (x, q) => detail(x, q, n), isOpen),
+    );
 }

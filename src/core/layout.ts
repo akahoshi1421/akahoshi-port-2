@@ -102,8 +102,8 @@ export const CONTACT_BLOCKS: { pts: Pt[]; tx: number; ty: number }[] = [
   { pts: [[1560, 880], [1120, 880], [900, 1100], [900, 1440], [1560, 1440]], tx: 1250, ty: 1180 },
 ];
 
-// モニターの中に並ぶものの数とリンク先(中身のデータから渡す)
-export type Items = { works: number; output: string[]; contact: string[] };
+// モニターの中に並ぶものの数とリンク先(中身のデータから渡す)。links は作品ごとの、詳細に置くリンク
+export type Items = { works: number; output: string[]; contact: string[]; links: string[][] };
 const link = (href: string, k: number, pts: Pt[]): Button => ({
   i: LINK + k,
   pts,
@@ -119,9 +119,14 @@ const EXTRA: Record<number, ((items: Items) => Button[]) | undefined> = {
     contact.slice(0, CONTACT_BLOCKS.length).map((href, k) => link(href, k, CONTACT_BLOCKS[k].pts)),
 };
 
+// 作品の詳細に置くリンク。位置はタグの段数と文字の幅で変わるので、描くときに決めて pts に書き込む。
+// それまでは空で、どこも押せない。詳細でないモニターには 1 つもない
+const detailLinks = (i: number, { links }: Items): Button[] =>
+  (links[i - DETAIL] ?? []).map((href, k) => link(href, k, []));
+
 // i 番のモニターのボタン。先頭は必ず戻るボタン
 export function subButtons(i: number, items: Items): Button[] {
-  return [{ i, pts: BACK }, ...(EXTRA[i]?.(items) ?? [])];
+  return [{ i, pts: BACK }, ...(EXTRA[i]?.(items) ?? detailLinks(i, items))];
 }
 
 export const SKILL_STEPS = 12; // スキルのゲージのマス数
