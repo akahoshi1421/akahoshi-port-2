@@ -17,6 +17,9 @@ export const WORKS = 1,
   OUTPUT = 3,
   CONTACT = 4;
 export const DETAIL = SECTIONS.length;
+// i 番のモニターを開く元のモニター(親)の番号。作品の詳細は制作物から、セクションはメイン(-1)から開く。
+// モニターは親の近くに出し、閉じると親へ視点を戻す。階層を足すときは、ここに親を書く
+export const parentOf = (i: number): number => (i >= DETAIL ? WORKS : -1);
 export const LINK = 1000;
 
 export const MAIN_W = 1440,

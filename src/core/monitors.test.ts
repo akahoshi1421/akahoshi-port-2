@@ -50,7 +50,7 @@ describe("createMonitors", () => {
   it("開くと、メインの横に置いて手前に出し、視点を向ける", () => {
     const p = open(2);
     expect(p).toMatchObject({ target: 1, t: 0, scroll: 0, order: 11 });
-    expect(p.u).toBeCloseTo(NEAR_RIGHT, 9); // メインのすぐ右(メイン自身は避ける相手に入れない)
+    expect(p.u).toBeCloseTo(NEAR_RIGHT, 9); // メインのすぐ右
     expect(p.draw).toHaveBeenCalledTimes(1);
     expect(mon.main.draw).toHaveBeenCalledTimes(1); // 開いているボタンの表示を更新
     expect(look).toHaveBeenLastCalledWith(p);
@@ -81,6 +81,20 @@ describe("createMonitors", () => {
     mon.toggle(2);
     mon.toggle(0);
     expect(open(3).u).toBeCloseTo(NEAR_RIGHT, 9); // 0 番は閉じたので右が空いている
+  });
+
+  it("作品の詳細は、制作物のすぐ横に置く。メインと重なる側は避ける", () => {
+    const works = open(WORKS);
+    expect(works.u).toBeCloseTo(NEAR_RIGHT, 9);
+    expect(open(DETAIL).u).toBeCloseTo(2 * NEAR_RIGHT, 9); // 制作物のすぐ右
+    mon.toggle(DETAIL);
+    n = 3; // 1 つめの候補が制作物の左(メインの上)、2 つめが右になる乱数
+    mon.toggle(DETAIL);
+    expect(sub(DETAIL).u).toBeCloseTo(2 * NEAR_RIGHT, 9);
+  });
+
+  it("制作物が閉じているときに開いた詳細は、メインの横に置く", () => {
+    expect(open(DETAIL).u).toBeCloseTo(NEAR_RIGHT, 9);
   });
 
   it("作品の詳細を閉じると、制作物へ視点を戻して六角形を描き直す", () => {
