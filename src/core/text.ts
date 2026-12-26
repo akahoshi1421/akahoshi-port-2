@@ -1,9 +1,11 @@
 // 行頭に来ると読みにくい文字。幅を越えても前の行の末尾にぶら下げる
 const HANG = "、。,.)」』";
 
-// 文字列 s を、幅 width に収まる行に分ける。measure(t) は文字列 t を書いたときの幅を返す
+type Measure = (t: string) => number;
+
+// 改行のない文字列 s を、幅 width に収まる行に分ける
 // ponytail: 1 文字ずつ折り返すだけ(英単語の途中でも折る)。英文が増えたら、単語の切れ目で折る
-export function wrap(s: string, width: number, measure: (t: string) => number): string[] {
+function fold(s: string, width: number, measure: Measure): string[] {
   const lines = [""];
   for (const ch of s) {
     const line = lines[lines.length - 1];
@@ -13,7 +15,10 @@ export function wrap(s: string, width: number, measure: (t: string) => number): 
   return lines;
 }
 
-type Measure = (t: string) => number;
+// 文字列 s を、幅 width に収まる行に分ける。measure(t) は文字列 t を書いたときの幅を返す。
+// s の中の改行(\n)では、幅に関係なく行を変える
+export const wrap = (s: string, width: number, measure: Measure): string[] =>
+  s.split("\n").flatMap((part) => fold(part, width, measure));
 
 // 文字列 s を幅 width に収める。収まらなければ、収まるところまで末尾を削って「…」を付ける
 export function fit(s: string, width: number, measure: Measure): string {
