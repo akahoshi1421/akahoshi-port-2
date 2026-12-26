@@ -1,0 +1,49 @@
+name: Release
+
+# main に入った変更を GitHub Pages に公開する。Actions の画面から手動でも実行できる。
+# リポジトリの Settings > Pages で、Source を「GitHub Actions」にしておく必要がある。
+# 公開先のドメイン(akaho-kitchen.com)も同じ画面の Custom domain で決める(Actions で公開するときは CNAME ファイルを見ない)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 公開は 1 つずつ。走っている公開は止めずに終わらせ、待っているものは最新だけを残す
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      # Vite+、Node.js、bun を入れて、依存関係をインストールする
+      - uses: voidzero-dev/setup-vp@v1.23.2
+        with:
+          node-version: "26"
+          cache: true
+      # 壊れたものを公開しないよう、ビルドの前に確かめる
+      - run: vp check
+      - run: vp test
+      - run: vp build
+      - uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    # 公開に必要な権限は、このジョブにだけ渡す
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5.0.1
