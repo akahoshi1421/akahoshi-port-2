@@ -39,6 +39,7 @@ const ITEMS = {
   works: content.works.length,
   output: content.output.map((o) => o.url),
   contact: content.contact.map((c) => c.url),
+  links: content.works.map((w) => w.links.map((l) => l.url)),
 };
 
 // i 番のモニターを作る(メインは -1)
@@ -71,7 +72,8 @@ whenImageLoads(redraw);
 
 // canvas に描く文字のフォントを待つ(3 秒たっても読めなければ、代替フォントで続行して、読めたら描き直す)。
 // 日本語フォントは文字ごとに分割配信されるので、使う文字を渡して読み込む。中身の文字は content.json から集める
-const UI_CHARS = "MONITOR 0123456789-NESW BACK 自己紹介制作物キャリアアウトプット連絡先スキル戻る…";
+const UI_CHARS =
+  "MONITOR 0123456789-NESW BACK 自己紹介制作物キャリアアウトプット連絡先スキル戻る…リンク:";
 const chars = [...new Set(UI_CHARS + JSON.stringify([SECTIONS, content]))].join("");
 const fonts = document.fonts.load('900 80px "Noto Serif JP"', chars).catch(() => {});
 await Promise.race([fonts, new Promise((r) => setTimeout(r, 3000))]);

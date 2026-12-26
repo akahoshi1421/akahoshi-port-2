@@ -11,12 +11,21 @@ const items: L.Items = {
     "https://example.com/3",
     "https://example.com/4",
   ],
+  links: [[], ["https://example.com/x", "https://example.com/y"]],
 };
 
 describe("subButtons", () => {
-  it("ふつうのセクションと作品の詳細は、戻るボタンだけ", () => {
+  it("ふつうのセクションと、リンクのない作品の詳細は、戻るボタンだけ", () => {
     expect(L.subButtons(0, items)).toEqual([{ i: 0, pts: L.BACK }]);
+    expect(L.subButtons(L.DETAIL, items)).toEqual([{ i: L.DETAIL, pts: L.BACK }]);
     expect(L.subButtons(L.DETAIL + 2, items)).toEqual([{ i: L.DETAIL + 2, pts: L.BACK }]);
+  });
+  it("作品の詳細は、その作品のリンクのボタンが並ぶ。位置は描くときに決まるので、はじめは空", () => {
+    expect(L.subButtons(L.DETAIL + 1, items)).toEqual([
+      { i: L.DETAIL + 1, pts: L.BACK },
+      { i: L.LINK, pts: [], scrolls: true, href: "https://example.com/x" },
+      { i: L.LINK + 1, pts: [], scrolls: true, href: "https://example.com/y" },
+    ]);
   });
   it("制作物は、戻るボタンのあとに作品の詳細を開く六角形が並ぶ", () => {
     const btns = L.subButtons(L.WORKS, items);

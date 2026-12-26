@@ -33,8 +33,9 @@ export function thumb(top: number, len: number, scroll: number, max: number): [n
   return [top + ((len - size) * scroll) / max, size];
 }
 
-// 多角形 pts(canvas 上の位置)の中心が、サブの中身が見える範囲の真ん中に来るスクロール量。max はスクロールできる最大量
+// 多角形 pts(canvas 上の位置)の中心が、サブの中身が見える範囲の真ん中に来るスクロール量。max はスクロールできる最大量。
+// まだ位置の決まっていないボタン(pts が空)は、スクロールしない
 export function scrollToShow(pts: Pt[], max: number): number {
   const y = pts.reduce((sum, p) => sum + p[1], 0) / pts.length;
-  return MathUtils.clamp(y - (VIEW_TOP + VIEW_BOTTOM) / 2, 0, max);
+  return pts.length ? MathUtils.clamp(y - (VIEW_TOP + VIEW_BOTTOM) / 2, 0, max) : 0;
 }

@@ -58,7 +58,7 @@ describe("buttonAt", () => {
     expect(buttonAt(MAIN_BUTTONS, 720, 300, 0)).toBeNull();
   });
 
-  const btns = subButtons(WORKS, { works: 6, output: [], contact: [] });
+  const btns = subButtons(WORKS, { works: 6, output: [], contact: [], links: [] });
   const hex = workHexes(6)[4]; // スクロールしないと見えない位置の六角形
   it("戻るボタンはスクロールしても動かない", () => {
     expect(buttonAt(btns, 1300, 150, 0)).toBe(btns[0]);

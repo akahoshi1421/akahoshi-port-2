@@ -98,6 +98,9 @@ describe("scrollToShow", () => {
     [300, y - 30],
     [200, y + 60],
   ];
+  it("位置の決まっていないボタン(点がない)は、スクロールしない", () => {
+    expect(scrollToShow([], 2000)).toBe(0);
+  });
   it("多角形の中心が、見える範囲の真ん中に来る量を返す", () => {
     expect(scrollToShow(at(1500), 2000)).toBe(547);
     expect(scrollToShow(at(953.5), 2000)).toBe(0.5);
