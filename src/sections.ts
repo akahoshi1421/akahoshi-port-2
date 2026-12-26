@@ -107,11 +107,17 @@ export function contact(x: Ctx, p: Panel): number {
 }
 
 // スキル: 名前と、SKILL_STEPS マスのうち level マスを塗るゲージ
+const SKILL_TICK = 5; // 目盛りの間隔(マスの数)
 function gauge(x: Ctx, y: number, n: number): void {
   x.lineWidth = 4;
   for (let j = 0; j < SKILL_STEPS; j++) {
     if (j < n) x.fillRect(130 + j * 104, y + 50, 90, 60);
     else x.strokeRect(130 + j * 104, y + 50, 90, 60);
+  }
+  // 目盛り: SKILL_TICK マスごとに、マスの境目の下へ短い線と数字を書く
+  for (let v = 0; v <= SKILL_STEPS; v += SKILL_TICK) {
+    x.fillRect(121 + v * 104, y + 116, 4, 14);
+    text(x, String(v), 123 + v * 104, y + 150, 28, "center");
   }
 }
 export function skill(x: Ctx): number {
@@ -123,5 +129,5 @@ export function skill(x: Ctx): number {
     text(x, name, 130, y, 60);
     gauge(x, y, level);
   });
-  return top - 50 + content.skill.length * 220;
+  return top + 4 + content.skill.length * 220; // 最後の行の目盛りの数字の下端
 }
