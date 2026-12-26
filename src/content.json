@@ -101,38 +101,47 @@
   ],
   "output": [
     {
+      "id": "tskaigi-hokuriku-2025",
       "title": "TSKaigi 2025 Hokuriku 登壇",
       "url": "https://hokuriku.tskaigi.org/talks/28"
     },
     {
+      "id": "gassma",
       "title": "Google Apps ScriptのORM風ライブラリ「GASsma」を利用し、Prismaと似た開発体験でスプレッドシートを操作する",
       "url": "https://zenn.dev/akahoshi1421/articles/61a0b4ad903ec4"
     },
     {
+      "id": "oxlint-oxfmt",
       "title": "ESLint+PrettierからOxlint+Oxfmt移行の理想と現実 ~pre-commitが20秒から5秒になるまで~",
       "url": "https://iplug-tech.hatenablog.com/entry/2026/03/31/090000"
     },
     {
+      "id": "datsu-react",
       "title": "個人開発で脱Reactを試してみた",
       "url": "https://docs.google.com/presentation/d/1LV0MWnvSEP5_CGHPwvXueywhDmE0ZOBs/edit?usp=sharing&ouid=101290868711184295375&rtpof=true&sd=true"
     },
     {
+      "id": "css-3sen",
       "title": "推しCSSプロパティ 3選",
       "url": "https://docs.google.com/presentation/d/1-UxMoi7PQxTmTRJHMaMTLodtbSUsOGME/edit?usp=sharing&ouid=101290868711184295375&rtpof=true&sd=true"
     },
     {
+      "id": "gakusei-he",
       "title": "今の開発現場の環境とこれからエンジニアを目指したい学生へ",
       "url": "https://docs.google.com/presentation/d/1CpNvHHmLWBaoAvmY33RflL2heZbls7WONuIWQJduToA/edit?usp=sharing"
     },
     {
+      "id": "ai-jidai",
       "title": "AI時代に新しい技術をどう学ぶか",
       "url": "https://docs.google.com/presentation/d/1HhaYrt6zL78Ln9rIaU52C49xCbj0DJKSsKcX0Q-x168/edit?usp=sharing"
     },
     {
+      "id": "chakra-ui-v3",
       "title": "【v2とv3を比較しながら】Chakra UI v3のコンポーネントカスタマイズ方法",
       "url": "https://iplug-tech.hatenablog.com/entry/2025/02/19/090000"
     },
     {
+      "id": "minshuto",
       "title": "第50回衆院選の比例にて全国で「民主党」と書いた人は何人いるのかを推測する",
       "url": "https://qiita.com/akaho1421/items/5b64a4615a40a3644454"
     }
