@@ -3,8 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp dev",
-    "build": "tsc && vp build",
+    "dev": "bun scripts/ogp.ts && vp dev",
+    "build": "bun scripts/ogp.ts && tsc && vp build",
+    "ogp": "bun scripts/ogp.ts",
     "preview": "vp preview",
     "mutate": "mutator",
     "prepare": "lefthook install"
@@ -16,6 +17,7 @@
   },
   "devDependencies": {
     "@mizchi/mutator": "^0.5.14",
+    "@types/bun": "^1.5.0",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@types/three": "^0.188.0",

@@ -12,6 +12,7 @@ import {
 } from "./core/layout";
 import { type Ctx, box, hits, prose, ring, stroke, text, tint } from "./draw";
 import { image } from "./image";
+import ogp from "./ogp.json";
 import type { Panel } from "./panel";
 
 // 各セクションの中身。文章と画像は content.json から読む。
@@ -53,6 +54,13 @@ export function career(x: Ctx): number {
   return bottom;
 }
 
+// 記事の OGP 画像の URL。scripts/ogp.ts が取って public/ogp/ に置いたもの。なければ ""(枠だけが出る)
+const OGP: Record<string, string | undefined> = ogp;
+function ogpUrl(page: string): string {
+  const file = OGP[page];
+  return file ? `${import.meta.env.BASE_URL}ogp/${file}` : "";
+}
+
 // アウトプットのカード 1 枚: 斜線の見出し帯と、記事の OGP 画像(1200×630)。押すと記事を開く
 function card(x: Ctx, [cx, cy]: Pt, url: string): void {
   x.lineWidth = 5;
@@ -82,7 +90,7 @@ function marks(x: Ctx, p: Panel, b: Button): void {
 // アウトプット: カードを 2 列で
 export function output(x: Ctx, p: Panel): number {
   content.output.forEach((o, k) => {
-    card(x, cardAt(k), o.image);
+    card(x, cardAt(k), ogpUrl(o.url));
     marks(x, p, p.btns[k + 1]); // btns の先頭は戻るボタン
   });
   return cardsBottom(content.output.length);
