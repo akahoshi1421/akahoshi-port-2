@@ -28,19 +28,15 @@ export function profile(x: Ctx): number {
   return Math.max(1470, prose(x, me.text, [720, 520, 840], 50));
 }
 
-// キャリア: 年表。1 件ごとに、年・見出し・説明(3 行まで収まる)
+// キャリア: 年表。1 件ごとに、年・見出し・説明。行の高さは説明の長さで決まり、説明のない行は詰める
 export function career(x: Ctx): number {
-  const bottom = 270 + content.career.length * 290;
-  stroke(x, [
-    [200, 356],
-    [200, bottom],
-  ]);
   x.lineWidth = 5;
   x.beginPath();
   x.arc(200, 330, 26, 0, 7);
   x.stroke();
-  content.career.forEach((row, i) => {
-    const y = 470 + i * 290;
+  let y = 470, // いま描く行の、年と見出しの高さ
+    last = y;
+  for (const row of content.career) {
     stroke(x, [
       [200, y + 70],
       [270, y],
@@ -48,9 +44,14 @@ export function career(x: Ctx): number {
     ]);
     text(x, row.year, 350, y + 4, 84);
     text(x, row.title, 640, y + 4, 52, "left", 940);
-    prose(x, [row.text], [640, y + 78, 940], 38);
-  });
-  return bottom;
+    last = y;
+    y = row.text ? prose(x, [row.text], [640, y + 78, 940], 38) + 50 : y + 150;
+  }
+  stroke(x, [
+    [200, 356],
+    [200, last + 90],
+  ]);
+  return y - 50;
 }
 
 // アウトプットのカード 1 枚: 斜線の見出し帯と、記事の OGP 画像(1200×630)。押すと記事を開く
