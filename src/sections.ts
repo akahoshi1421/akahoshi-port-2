@@ -54,6 +54,12 @@ export function career(x: Ctx): number {
   return y - 50;
 }
 
+// 記事の OGP 画像。scripts/ogp.ts が取って src/ogp/ に置いたもので、ファイル名は記事の id。
+// id の画像がなければ ""(枠だけが出る)
+const OGP = import.meta.glob<string>("./ogp/*", { eager: true, query: "?url", import: "default" });
+const ogpUrl = (id: string): string =>
+  Object.entries(OGP).find(([path]) => path.startsWith(`./ogp/${id}.`))?.[1] ?? "";
+
 // アウトプットのカード 1 枚: 斜線の見出し帯と、記事の OGP 画像(1200×630)。押すと記事を開く
 function card(x: Ctx, [cx, cy]: Pt, url: string): void {
   x.lineWidth = 5;
@@ -83,7 +89,7 @@ function marks(x: Ctx, p: Panel, b: Button): void {
 // アウトプット: カードを 2 列で
 export function output(x: Ctx, p: Panel): number {
   content.output.forEach((o, k) => {
-    card(x, cardAt(k), o.image);
+    card(x, cardAt(k), ogpUrl(o.id));
     marks(x, p, p.btns[k + 1]); // btns の先頭は戻るボタン
   });
   return cardsBottom(content.output.length);
