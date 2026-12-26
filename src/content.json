@@ -4,34 +4,41 @@
     "image": "https://placehold.co/520x1000.png",
     "icon": "https://placehold.co/300x300.png",
     "text": [
-      "これはテスト用の自己紹介文です。ここに、普段取り組んでいることや得意なことを書きます。",
-      "二つ目の段落です。文章は枠の幅に合わせて自動で折り返されるので、長さを気にせずに書けます。",
-      "三つ目の段落です。JSON を書き換えると、画面の表示と読み上げ用の内容が一緒に変わります。"
+      "赤星 宏樹と言います。Webフロント(TypeScript, React)メインで仕事をしていますが、最近はフルスタックな仕事に興味を持っています。",
+      "AIエージェントが安定的に効率よく開発できる仕組みである「ハーネスエンジニアリング」に興味を持っており、その実現のため、会社で利用しているツールチェーンを刷新したり、高速化したりしています。",
+      "個人では趣味でOSS貢献や個人開発をやっていたり、LT会やカンファレンスの登壇など発信にも力を入れています。"
     ]
   },
   "works": [
     {
-      "title": "テスト作品 01",
+      "title": "Railhunt",
       "image": "https://placehold.co/1280x720.png",
-      "tags": ["TypeScript", "Three.js", "React", "Vite", "Bun"],
+      "tags": [
+        "TypeScript",
+        "Svelte",
+        "Hono",
+        "Cloudflare Workers",
+        "Bun",
+        "ハーネスエンジニアリング"
+      ],
       "text": [
         "これはテスト作品 01 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
         "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
       ]
     },
     {
-      "title": "テスト作品 02",
+      "title": "GASsma",
       "image": "https://placehold.co/1280x720.png",
-      "tags": ["Go", "PostgreSQL", "Docker"],
+      "tags": ["TypeScript", "Google Apps Script"],
       "text": [
         "これはテスト作品 02 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
         "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
       ]
     },
     {
-      "title": "テスト作品 03",
+      "title": "Sage",
       "image": "https://placehold.co/1280x720.png",
-      "tags": ["Rust", "WebAssembly", "Canvas", "Node.js"],
+      "tags": ["TypeScript", "Tanstack Start"],
       "text": [
         "これはテスト作品 03 の説明文です。どんな課題があり、何を作って、どう解決したのかをここに書きます。",
         "二つ目の段落です。使った技術や、工夫した点、苦労した点などを続けて書けます。文章は枠の幅に合わせて自動で折り返されます。"
@@ -67,85 +74,90 @@
   ],
   "career": [
     {
-      "year": "2018",
-      "title": "テストの経歴 01",
-      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
-    },
-    {
-      "year": "2019",
-      "title": "テストの経歴 02",
-      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
-    },
-    {
       "year": "2020",
-      "title": "テストの経歴 03",
-      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
-    },
-    {
-      "year": "2021",
-      "title": "テストの経歴 04",
-      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+      "title": "東洋大学情報連携学部情報連携学科 入学",
+      "text": "高校時代に通っていたプログラミングスクールでコードを書いてプロダクトを作ることの面白さに目覚め情報系学部に進学。"
     },
     {
       "year": "2022",
-      "title": "テストの経歴 05",
-      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
-    },
-    {
-      "year": "2023",
-      "title": "テストの経歴 06",
-      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+      "title": "株式会社 CA Tech Kids アルバイト入社",
+      "text": "小中学生にプログラミングを教えるアルバイト。最終的にGoogle Apps Script(GAS)を使った社内システムの開発にも携わる。"
     },
     {
       "year": "2024",
-      "title": "テストの経歴 07",
-      "text": "これはテスト用の経歴の説明文です。所属や役割、取り組んだことを一、二行で書きます。"
+      "title": "東洋大学情報連携学部情報連携学科 卒業",
+      "text": ""
+    },
+    {
+      "year": "2024",
+      "title": "株式会社 CA Tech Kids 退職",
+      "text": ""
+    },
+    {
+      "year": "2024",
+      "title": "株式会社 i-plug 正社員入社",
+      "text": "SaaS系自社開発企業。エンジニア職として入社。主にフロントエンド側でTypeScript, Reactでの開発に携わる。"
     }
   ],
   "output": [
     {
-      "title": "テスト記事 01",
+      "title": "TSKaigi 2025 Hokuriku 登壇",
       "image": "https://placehold.co/1200x630.png",
-      "url": "https://example.com/articles/01"
+      "url": "https://hokuriku.tskaigi.org/talks/28"
     },
     {
-      "title": "テスト記事 02",
+      "title": "Google Apps ScriptのORM風ライブラリ「GASsma」を利用し、Prismaと似た開発体験でスプレッドシートを操作する",
       "image": "https://placehold.co/1200x630.png",
-      "url": "https://example.com/articles/02"
+      "url": "https://zenn.dev/akahoshi1421/articles/61a0b4ad903ec4"
     },
     {
-      "title": "テスト記事 03",
+      "title": "ESLint+PrettierからOxlint+Oxfmt移行の理想と現実 ~pre-commitが20秒から5秒になるまで~",
       "image": "https://placehold.co/1200x630.png",
-      "url": "https://example.com/articles/03"
+      "url": "https://iplug-tech.hatenablog.com/entry/2026/03/31/090000"
     },
     {
-      "title": "テスト記事 04",
-      "image": "https://placehold.co/1200x630.png",
-      "url": "https://example.com/articles/04"
+      "title": "個人開発で脱Reactを試してみた",
+      "image": "",
+      "url": "https://docs.google.com/presentation/d/1LV0MWnvSEP5_CGHPwvXueywhDmE0ZOBs/edit?usp=sharing&ouid=101290868711184295375&rtpof=true&sd=true"
     },
     {
-      "title": "テスト記事 05",
-      "image": "https://placehold.co/1200x630.png",
-      "url": "https://example.com/articles/05"
+      "title": "推しCSSプロパティ 3選",
+      "image": "",
+      "url": "https://docs.google.com/presentation/d/1-UxMoi7PQxTmTRJHMaMTLodtbSUsOGME/edit?usp=sharing&ouid=101290868711184295375&rtpof=true&sd=true"
     },
     {
-      "title": "テスト記事 06",
+      "title": "今の開発現場の環境とこれからエンジニアを目指したい学生へ",
+      "image": "",
+      "url": "https://docs.google.com/presentation/d/1CpNvHHmLWBaoAvmY33RflL2heZbls7WONuIWQJduToA/edit?usp=sharing"
+    },
+    {
+      "title": "AI時代に新しい技術をどう学ぶか",
+      "image": "",
+      "url": "https://docs.google.com/presentation/d/1HhaYrt6zL78Ln9rIaU52C49xCbj0DJKSsKcX0Q-x168/edit?usp=sharing"
+    },
+    {
+      "title": "【v2とv3を比較しながら】Chakra UI v3のコンポーネントカスタマイズ方法",
       "image": "https://placehold.co/1200x630.png",
-      "url": "https://example.com/articles/06"
+      "url": "https://iplug-tech.hatenablog.com/entry/2025/02/19/090000"
+    },
+    {
+      "title": "第50回衆院選の比例にて全国で「民主党」と書いた人は何人いるのかを推測する",
+      "image": "https://placehold.co/1200x630.png",
+      "url": "https://qiita.com/akaho1421/items/5b64a4615a40a3644454"
     }
   ],
   "contact": [
     {
       "name": "GitHub",
-      "url": "https://example.com/github"
+      "url": "https://github.com/akahoshi1421"
     },
     {
       "name": "Zenn",
-      "url": "https://example.com/zenn"
+      "url": "https://zenn.dev/akahoshi1421"
     },
     {
       "name": "X",
-      "url": "https://example.com/x"
+      "url": "https://x.com/akahoshi_1421"
     }
   ],
   "skill": [
