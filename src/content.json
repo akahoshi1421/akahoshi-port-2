@@ -1,8 +1,8 @@
 {
   "profile": {
     "name": "HIROKI AKAHOSHI",
-    "image": "https://placehold.co/520x1000.png",
-    "icon": "https://placehold.co/300x300.png",
+    "image": "/images/profile.webp",
+    "icon": "/images/icon.webp",
     "text": [
       "赤星 宏樹と言います。Webフロント(TypeScript, React)メインで仕事をしていますが、最近はフルスタックな仕事に興味を持っています。",
       "AIエージェントが安定的に効率よく開発できる仕組みである「ハーネスエンジニアリング」に興味を持っており、その実現のため、会社で利用しているツールチェーンを刷新したり、高速化したりしています。",
@@ -12,7 +12,7 @@
   "works": [
     {
       "title": "Railhunt",
-      "image": "https://placehold.co/1280x720.png",
+      "image": "/images/railhunt.webp",
       "tags": [
         "TypeScript",
         "Svelte",
@@ -34,7 +34,7 @@
     },
     {
       "title": "GASsma",
-      "image": "https://placehold.co/1280x720.png",
+      "image": "/images/gassma.webp",
       "tags": ["TypeScript", "Google Apps Script", "OSS"],
       "links": [
         {
@@ -53,7 +53,7 @@
     },
     {
       "title": "Sage",
-      "image": "https://placehold.co/1280x720.png",
+      "image": "/images/sage.webp",
       "tags": ["TypeScript", "Tanstack Start", "OSS"],
       "links": [
         {
@@ -68,7 +68,7 @@
     },
     {
       "title": "ポートフォリオ",
-      "image": "https://placehold.co/1280x720.png",
+      "image": "/ogp.png",
       "tags": ["TypeScript", "React", "Three.js"],
       "links": [
         {
@@ -87,12 +87,12 @@
     },
     {
       "title": "INIAD++",
-      "image": "https://placehold.co/1280x720.png",
+      "image": "/images/iniad.webp",
       "tags": ["JavaScript", "jQuery", "Chrome拡張"],
       "links": [
         {
-          "name": "サイト",
-          "url": "https://akaho-kitchen.com"
+          "name": "GitHub",
+          "url": "https://github.com/akahoshi1421/INIAD-"
         }
       ],
       "text": [
