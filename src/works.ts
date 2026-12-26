@@ -44,8 +44,17 @@ const LINK_STYLE: FlowStyle = {
 };
 const LINK_LEFT = 360; // リンクのボタンの左端。先頭に書く「リンク:」のぶん、タグより右へ寄せる
 
-// タグやリンクを段に並べる。top は 1 段目の上端。left は、段の幅を受けて段の左端の x を返す。
-// maxRows 段より下は出さない。each で 1 つずつ描く。並べた段の数を返す
+/**
+ * タグやリンクを段に並べて、文字を書く。枠は each で描く。
+ *
+ * @param x - 描く先
+ * @param names - 並べるものの文字
+ * @param s - 並べるものの見た目
+ * @param at - [1 段目の上端の y, 出す段の数の上限]。上限より下の段は出さない
+ * @param left - 段の幅を受けて、段の左端の x を返す関数
+ * @param each - 1 つぶんの枠を描く関数。c は並べるもの、(tx, ty) は枠の左上
+ * @returns 並べた段の数
+ */
 function flow(
   x: Ctx,
   names: string[],
@@ -67,7 +76,16 @@ function flow(
   return rows.length;
 }
 
-// タグを段に並べて描く。描いた段の数を返す
+/**
+ * タグを段に並べて描く。
+ *
+ * @param x - 描く先
+ * @param names - タグの文字
+ * @param s - タグの見た目
+ * @param at - [1 段目の上端の y, 出す段の数の上限]。上限より下の段は出さない
+ * @param left - 段の幅を受けて、段の左端の x を返す関数
+ * @returns 描いた段の数
+ */
 const tags = (
   x: Ctx,
   names: string[],
@@ -80,8 +98,18 @@ const tags = (
     x.strokeRect(tx, ty, c.w, s.h);
   });
 
-// 「リンク:」に続けて、リンクのボタンを段に並べて描き、押せる範囲をボタンに書き込む
-// (btns の先頭は戻るボタン)。下端の y を返す
+/**
+ * 「リンク:」に続けて、リンクのボタンを段に並べて描く。
+ *
+ * @remarks
+ * 描いた位置を、押せる範囲としてモニターのボタンに書き込む(btns の先頭は戻るボタン)。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @param names - リンクの文字
+ * @param top - 1 段目の上端の y
+ * @returns 描いたボタンの下端の y
+ */
 function links(x: Ctx, p: Panel, names: string[], top: number): number {
   text(x, "リンク:", 180, top + LINK_STYLE.h / 2 + 2, LINK_STYLE.size);
   let k = 0;
@@ -106,7 +134,14 @@ function links(x: Ctx, p: Panel, names: string[], top: number): number {
   return top + (rows - 1) * LINK_STYLE.pitch + LINK_STYLE.h;
 }
 
-// 制作物: 六角形を 2 列で噛み合わせる。中は題名・画像・タグ。押すと詳細モニターが開く
+/**
+ * 制作物の中身を描く。六角形を 2 列で噛み合わせ、中に題名・画像・タグを置く。押すと詳細モニターが開く。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @param isOpen - 番号のモニターが開いているかを返す関数
+ * @returns 描いた中身の下端の y
+ */
 export function works(x: Ctx, p: Panel, isOpen: (i: number) => boolean): number {
   workHexes(content.works.length).forEach(({ cx, cy, pts }, i) => {
     const work = content.works[i];
@@ -120,8 +155,17 @@ export function works(x: Ctx, p: Panel, isOpen: (i: number) => boolean): number 
   return worksBottom(content.works.length);
 }
 
-// n 番の作品の詳細: 画像、タグ、リンク(あれば)、本文(題名は見出しに出す)。
-// タグとリンクの段が増えたぶん、本文は下がる
+/**
+ * 作品の詳細の中身を描く。画像、タグ、リンク(あれば)、本文。題名は見出しに出す。
+ *
+ * @remarks
+ * タグとリンクの段が増えたぶん、本文は下がる。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @param n - 作品の番号(0 から)
+ * @returns 描いた中身の下端の y
+ */
 export function detail(x: Ctx, p: Panel, n: number): number {
   const work = content.works[n];
   image(x, [140, 300, 1400, 788], work.image); // 画像(16:9)

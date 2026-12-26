@@ -6,7 +6,18 @@ export type Ctx = CanvasRenderingContext2D;
 
 // いま描いているモニターの縁色。ふだんはオレンジで、層が深いモニターは withAccent で色を変えて描く
 let accent = ORANGE;
+/**
+ * いま描いているモニターの縁色を得る。
+ *
+ * @returns 縁色
+ */
 export const ink = () => accent;
+/**
+ * 縁色を変えて描く。描き終えたら、縁色をオレンジに戻す。
+ *
+ * @param color - 描くあいだの縁色
+ * @param draw - 描く関数
+ */
 export function withAccent(color: string, draw: () => void): void {
   accent = color;
   try {
@@ -16,13 +27,29 @@ export function withAccent(color: string, draw: () => void): void {
   }
 }
 
+/**
+ * 頂点を順につないだ、閉じた多角形のパスを作る。
+ *
+ * @param pts - 多角形の頂点
+ * @returns 多角形のパス
+ */
 export const poly = (pts: Pt[]): Path2D => {
   const p = new Path2D();
   for (const [x, y] of pts) p.lineTo(x, y); // 最初の lineTo は moveTo と同じ
   p.closePath();
   return p;
 };
-// max を渡すと、その幅に収まるように横に詰めて書く
+/**
+ * 文字を 1 行書く。色は、いまの塗り色。
+ *
+ * @param x - 描く先
+ * @param t - 書く文字
+ * @param px - 文字の基準の x。align で左端・中央・右端のどれになるかが決まる
+ * @param py - 文字の中央の高さ
+ * @param size - 文字の大きさ(px)
+ * @param align - 横の揃え方
+ * @param max - 渡すと、その幅に収まるように横に詰めて書く
+ */
 export const text = (
   x: Ctx,
   t: string,
@@ -37,8 +64,18 @@ export const text = (
   x.textBaseline = "middle";
   x.fillText(t, px, py, max);
 };
-// 文章を幅 w で折り返して書く。(px, py) は 1 行目の左端と、行の中央の高さ。段落のあいだは半行あける。
-// 題名や見出しは縁色、本文は白。書き終えた下端の y を返す
+/**
+ * 文章を、幅で折り返して白で書く。段落のあいだは半行あける。
+ *
+ * @remarks
+ * 題名や見出しは縁色で書くので、本文だけを白にして見分ける。
+ *
+ * @param x - 描く先
+ * @param paras - 段落ごとの文章
+ * @param at - [1 行目の左端の x, 1 行目の中央の高さ, 折り返す幅]
+ * @param size - 文字の大きさ(px)
+ * @returns 書き終えた下端の y
+ */
 export function prose(
   x: Ctx,
   paras: string[],
@@ -60,6 +97,13 @@ export function prose(
   x.restore();
   return y - lh;
 }
+/**
+ * 点を順につないだ折れ線を引く。色は、いまの線の色。
+ *
+ * @param x - 描く先
+ * @param pts - 折れ線の点
+ * @param w - 線の太さ
+ */
 export const stroke = (x: Ctx, pts: Pt[], w = 5): void => {
   x.lineWidth = w;
   x.beginPath();
@@ -67,10 +111,21 @@ export const stroke = (x: Ctx, pts: Pt[], w = 5): void => {
   x.stroke();
 };
 
-// ボタン b が、番号 id のボタンか
+/**
+ * ボタンが、その番号のボタンかを調べる。
+ *
+ * @param b - ボタン。ないときは null
+ * @param id - ボタンの番号
+ * @returns 番号が合えば true。ボタンがなければ false
+ */
 export const hits = (b: { i: number } | null, id: number): boolean => b?.i === id;
 
-// ホバー中のボタンや、開いている作品に重ねる薄い塗り
+/**
+ * ホバー中のボタンや、開いている作品に、薄い塗りを重ねる。
+ *
+ * @param x - 描く先
+ * @param pts - 塗る形
+ */
 export function tint(x: Ctx, pts: Pt[]): void {
   x.save();
   x.globalAlpha = 0.22;
@@ -78,7 +133,15 @@ export function tint(x: Ctx, pts: Pt[]): void {
   x.restore();
 }
 
-// キーボードのフォーカスの印。開いているボタン(縁色の塗り)の上でも見分けられるよう、縁色とは別の色の太い線にする
+/**
+ * キーボードのフォーカスの印を描く。
+ *
+ * @remarks
+ * 開いているボタン(縁色の塗り)の上でも見分けられるよう、縁色とは別の色の太い線にする。
+ *
+ * @param x - 描く先
+ * @param pts - 印を付けるボタンの形
+ */
 export function ring(x: Ctx, pts: Pt[]): void {
   x.save();
   x.strokeStyle = GREEN;
@@ -87,7 +150,15 @@ export function ring(x: Ctx, pts: Pt[]): void {
   x.restore();
 }
 
-// 面取りした角に斜めに置く MONITOR タグ。s = 1 は右上、-1 は左下
+/**
+ * 面取りした角に、MONITOR タグを斜めに描く。
+ *
+ * @param x - 描く先
+ * @param cx - 面取りの辺の中央の x
+ * @param cy - 面取りの辺の中央の y
+ * @param s - 置く角。1 は右上、-1 は左下
+ * @param k - 面取りの大きさ
+ */
 function tag(x: Ctx, cx: number, cy: number, s: number, k: number): void {
   x.save();
   x.translate(cx, cy);
@@ -99,7 +170,17 @@ function tag(x: Ctx, cx: number, cy: number, s: number, k: number): void {
   x.restore();
 }
 
-// モニターの枠: 黒地に縁色の線。右上と左下を面取りして MONITOR タグを置く。中身は content() が枠の内側に描く
+/**
+ * モニターの枠と中身を描く。
+ *
+ * @remarks
+ * 枠は黒地に縁色の線。右上と左下を面取りして MONITOR タグを置く。
+ *
+ * @param x - 描く先
+ * @param w - canvas の幅
+ * @param h - canvas の高さ
+ * @param content - 中身を描く関数。描いたものは枠の内側にだけ出る
+ */
 export function frame(x: Ctx, w: number, h: number, content: () => void): void {
   const m = 24,
     k = 170;
@@ -127,7 +208,16 @@ export function frame(x: Ctx, w: number, h: number, content: () => void): void {
   x.stroke(f);
 }
 
-// 二重の縁を持つ枠。on のときは塗りつぶす。呼んだあとの塗り色は、枠の上に文字を書ける色になっている
+/**
+ * 二重の縁を持つ枠を描く。
+ *
+ * @remarks
+ * 呼んだあとの塗り色は、枠の上に文字を書ける色になっている。
+ *
+ * @param x - 描く先
+ * @param pts - 枠の形
+ * @param on - true なら、縁色で塗りつぶす
+ */
 export function box(x: Ctx, pts: Pt[], on = false): void {
   const path = poly(pts);
   x.save();

@@ -7,12 +7,30 @@ import { career, contact, output, profile, skill } from "./sections";
 import { RED } from "./theme";
 import { detail, works } from "./works";
 
+/**
+ * サブモニターが開いているかを調べる関数。
+ *
+ * @param i - モニターの番号
+ * @returns 開いていれば true
+ */
 type IsOpen = (i: number) => boolean;
-// モニターの中身。スクロール量の計算に使うので、描いた中身の下端の y を返す
+/**
+ * モニターの中身を描く関数。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @param isOpen - 番号のモニターが開いているかを返す関数
+ * @returns 描いた中身の下端の y。スクロール量の計算に使う
+ */
 type Content = (x: Ctx, p: Panel, isOpen: IsOpen) => number;
 const CONTENT: Content[] = [profile, works, career, output, contact, skill]; // SECTIONS と同じ並び
 
-// メイン: 名前と、矢羽根ボタンのメニュー
+/**
+ * メインモニターを描く。名前と、矢羽根ボタンのメニュー。
+ *
+ * @param p - メインモニター
+ * @param isOpen - 番号のモニターが開いているかを返す関数
+ */
 export function drawMain(p: Panel, isOpen: IsOpen): void {
   const x = p.ctx;
   frame(x, L.MAIN_W, L.PANEL_H, () => {
@@ -32,7 +50,14 @@ export function drawMain(p: Panel, isOpen: IsOpen): void {
   p.tex.needsUpdate = true;
 }
 
-// 見出し(大きい文字の右に小さい文字)と戻るボタン
+/**
+ * サブモニターの見出しと、戻るボタンを描く。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @param big - 見出しの大きい文字
+ * @param small - 大きい文字の右に添える小さい文字
+ */
 function header(x: Ctx, p: Panel, big: string, small: string): void {
   x.lineWidth = 5;
   x.beginPath();
@@ -48,6 +73,12 @@ function header(x: Ctx, p: Panel, big: string, small: string): void {
   if (p.focus === p.btns[0]) ring(x, L.BACK);
 }
 
+/**
+ * スクロールバーを描く。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ */
 function scrollbar(x: Ctx, p: Panel): void {
   const top = L.VIEW_TOP + 20,
     len = L.VIEW_BOTTOM - 20 - top,
@@ -59,8 +90,16 @@ function scrollbar(x: Ctx, p: Panel): void {
   x.fillRect(1627, y, 12, size);
 }
 
-// サブ: 見出し、戻るボタン、スクロールする中身
 // ponytail: スクロールのたびに canvas 全体を描き直している。中身が重くなったら、中身だけ別テクスチャにして UV をずらす
+/**
+ * サブモニターを描く。見出し、戻るボタン、スクロールする中身。
+ *
+ * @param p - 描くモニター
+ * @param big - 見出しの大きい文字
+ * @param small - 大きい文字の右に添える小さい文字
+ * @param content - 中身を描く関数
+ * @param isOpen - 番号のモニターが開いているかを返す関数
+ */
 function drawPanel(p: Panel, big: string, small: string, content: Content, isOpen: IsOpen): void {
   const x = p.ctx;
   frame(x, L.SUB_W, L.PANEL_H, () => {
@@ -78,7 +117,13 @@ function drawPanel(p: Panel, big: string, small: string, content: Content, isOpe
   p.tex.needsUpdate = true;
 }
 
-// i 番のモニターを描く。作品の詳細は層が深いので赤で描く
+/**
+ * 番号に合った中身で、サブモニターを描く。作品の詳細は層が深いので赤で描く。
+ *
+ * @param p - 描くモニター
+ * @param i - モニターの番号
+ * @param isOpen - 番号のモニターが開いているかを返す関数
+ */
 export function drawSub(p: Panel, i: number, isOpen: IsOpen): void {
   const n = i - L.DETAIL;
   if (n < 0) drawPanel(p, L.SECTIONS[i][1], L.SECTIONS[i][0], CONTENT[i], isOpen);

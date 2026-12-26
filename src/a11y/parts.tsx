@@ -1,19 +1,52 @@
 import { type ReactNode, useEffect, useRef } from "react";
 
-// a11y 用の DOM から見た、Three.js 側の窓口
+/** a11y 用の DOM から見た、Three.js 側の窓口。 */
 export type Bridge = {
+  /**
+   * 開いているサブモニターが変わったときに呼ぶ関数を登録する。
+   *
+   * @param listener - 変わるたびに呼ぶ関数
+   * @returns 登録を取り消す関数
+   */
   subscribe: (listener: () => void) => () => void;
-  getOpen: () => readonly number[]; // 開いているサブモニターの番号
-  toggle: (i: number) => void; // i 番のモニターを開閉する
-  // キーボードのフォーカスが移ったことを伝える。panel はフォーカスのあるモニター(メインは -1)、
-  // button はそのモニターの中で強調するボタンの番号(なければ null)
+  /**
+   * 開いているサブモニターの番号を得る。
+   *
+   * @returns 番号の配列。変わるたびに新しい配列になる
+   */
+  getOpen: () => readonly number[];
+  /**
+   * モニターを開閉する。
+   *
+   * @param i - モニターの番号
+   */
+  toggle: (i: number) => void;
+  /**
+   * キーボードのフォーカスが移ったことを伝える。
+   *
+   * @param panel - フォーカスのあるモニターの番号(メインは -1)
+   * @param button - そのモニターの中で強調するボタンの番号。なければ null
+   */
   showFocus: (panel: number, button: number | null) => void;
-  hideFocus: () => void; // フォーカスの印を消す
-  scroll: (panel: number, d: number) => void; // panel 番のモニターの中身を d だけスクロールする
+  /** フォーカスの印を消す。 */
+  hideFocus: () => void;
+  /**
+   * モニターの中身をスクロールする。
+   *
+   * @param panel - モニターの番号(メインは -1)
+   * @param d - スクロールする量(canvas 上の px)。下が正
+   */
+  scroll: (panel: number, d: number) => void;
 };
 
 // 最後の操作がキーボードかどうか。:focus-visible は、スクリプトで移したフォーカスにも付くので使えない
 let byKeyboard = false;
+/**
+ * 最後の操作がキーボードかどうかを書き換える関数を作る。
+ *
+ * @param value - キーボードの操作なら true
+ * @returns イベントのたびに呼ぶ関数
+ */
 const track = (value: boolean) => () => {
   byKeyboard = value;
 };
@@ -23,8 +56,18 @@ addEventListener("pointerdown", track(false), true);
 // 切り替えに使った修飾キーをキーボード操作と数えないよう、離れるときに戻しておく
 addEventListener("blur", track(false));
 
-// キーボードでフォーカスが来たときだけ、canvas 側にも見えるようにする。
-// マウスやタッチで開閉したときのフォーカス移動では、canvas の表示を動かさない
+/**
+ * フォーカスの移動を canvas 側に伝える、要素の属性を作る。
+ *
+ * @remarks
+ * キーボードでフォーカスが来たときだけ、canvas 側にも見えるようにする。
+ * マウスやタッチで開閉したときのフォーカス移動では、canvas の表示を動かさない。
+ *
+ * @param bridge - Three.js 側の窓口
+ * @param panel - 要素が載っているモニターの番号(メインは -1)
+ * @param button - canvas 側で印を付けるボタンの番号。なければ null
+ * @returns 要素に渡す onFocus と onBlur
+ */
 export const focusProps = (bridge: Bridge, panel: number, button: number | null) => ({
   onFocus: (): void => {
     if (byKeyboard) bridge.showFocus(panel, button);
@@ -41,7 +84,12 @@ type OpenButtonProps = {
   children: ReactNode;
 };
 
-// モニターを開閉するボタン
+/**
+ * モニターを開閉するボタン。
+ *
+ * @param props - 開閉する相手とボタンの状態。中身は {@link OpenButtonProps}
+ * @returns button 要素
+ */
 export function OpenButton({ id, panel, open, bridge, children }: OpenButtonProps): ReactNode {
   return (
     <button
@@ -65,8 +113,16 @@ type MonitorProps = {
   children?: ReactNode;
 };
 
-// 開いているモニター 1 枚。開いたら見出しへフォーカスを移す。
-// 閉じたときは、中にあったフォーカスが行き場をなくした場合だけ、開いたボタンへ返す(よそにあるフォーカスは奪わない)
+/**
+ * 開いているモニター 1 枚。見出し、中身、戻るボタン。
+ *
+ * @remarks
+ * 開いたら見出しへフォーカスを移す。
+ * 閉じたときは、中にあったフォーカスが行き場をなくした場合だけ、開いたボタンへ返す(よそにあるフォーカスは奪わない)。
+ *
+ * @param props - モニターの番号・題名・中身。{@link MonitorProps}
+ * @returns section 要素
+ */
 export function Monitor({
   id,
   title,

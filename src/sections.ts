@@ -17,7 +17,12 @@ import type { Panel } from "./panel";
 // 各セクションの中身。文章と画像は content.json から読む。
 // スクロール量の計算に使うので、描いた中身の下端の y を返す
 
-// 自己紹介: 左に画像 2 枚(縦長の画像と、その左上に重なる丸い画像)、右に名前と本文
+/**
+ * 自己紹介の中身を描く。左に画像 2 枚(縦長の画像と、その左上に重なる丸い画像)、右に名前と本文。
+ *
+ * @param x - 描く先
+ * @returns 描いた中身の下端の y
+ */
 export function profile(x: Ctx): number {
   const me = content.profile;
   image(x, [120, 470, 520, 1000], me.image);
@@ -28,7 +33,15 @@ export function profile(x: Ctx): number {
   return Math.max(1470, prose(x, me.text, [720, 520, 840], 50));
 }
 
-// キャリア: 年表。1 件ごとに、年・見出し・説明。行の高さは説明の長さで決まり、説明のない行は詰める
+/**
+ * キャリアの中身を描く。年表で、1 件ごとに年・見出し・説明を書く。
+ *
+ * @remarks
+ * 行の高さは説明の長さで決まり、説明のない行は詰める。
+ *
+ * @param x - 描く先
+ * @returns 描いた中身の下端の y
+ */
 export function career(x: Ctx): number {
   x.lineWidth = 5;
   x.beginPath();
@@ -54,13 +67,24 @@ export function career(x: Ctx): number {
   return y - 50;
 }
 
-// 記事の OGP 画像。scripts/ogp.ts が取って src/ogp/ に置いたもので、ファイル名は記事の id。
-// id の画像がなければ ""(枠だけが出る)
+// 記事の OGP 画像。scripts/ogp.ts が取って src/ogp/ に置いたもので、ファイル名は記事の id
 const OGP = import.meta.glob<string>("./ogp/*", { eager: true, query: "?url", import: "default" });
+/**
+ * 記事の OGP 画像の URL を得る。
+ *
+ * @param id - 記事の id
+ * @returns 画像の URL。id の画像がなければ ""(枠だけが出る)
+ */
 const ogpUrl = (id: string): string =>
   Object.entries(OGP).find(([path]) => path.startsWith(`./ogp/${id}.`))?.[1] ?? "";
 
-// アウトプットのカード 1 枚: 斜線の見出し帯と、記事の OGP 画像(1200×630)。押すと記事を開く
+/**
+ * アウトプットのカードを 1 枚描く。斜線の見出し帯と、記事の OGP 画像(1200×630)。
+ *
+ * @param x - 描く先
+ * @param at - カードの左上の位置
+ * @param url - 記事の OGP 画像の URL
+ */
 function card(x: Ctx, [cx, cy]: Pt, url: string): void {
   x.lineWidth = 5;
   x.strokeRect(cx, cy, CARD_W, CARD_H);
@@ -80,13 +104,25 @@ function card(x: Ctx, [cx, cy]: Pt, url: string): void {
   image(x, [cx + 30, cy + 100, CARD_W - 60, ((CARD_W - 60) * 630) / 1200], url);
 }
 
-// リンクのボタンに、ホバーとキーボードのフォーカスの印を重ねる
+/**
+ * リンクのボタンに、ホバーとキーボードのフォーカスの印を重ねる。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @param b - リンクのボタン
+ */
 function marks(x: Ctx, p: Panel, b: Button): void {
   if (p.hover === b) tint(x, b.pts);
   if (p.focus === b) ring(x, b.pts);
 }
 
-// アウトプット: カードを 2 列で
+/**
+ * アウトプットの中身を描く。カードを 2 列に並べる。押すと記事を開く。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @returns 描いた中身の下端の y
+ */
 export function output(x: Ctx, p: Panel): number {
   content.output.forEach((o, k) => {
     card(x, cardAt(k), ogpUrl(o.id));
@@ -95,7 +131,13 @@ export function output(x: Ctx, p: Panel): number {
   return cardsBottom(content.output.length);
 }
 
-// 連絡先: 噛み合うブロック。押すとリンク先を開く
+/**
+ * 連絡先の中身を描く。噛み合うブロックを並べる。押すとリンク先を開く。
+ *
+ * @param x - 描く先
+ * @param p - 描いているモニター
+ * @returns 描いた中身の下端の y
+ */
 export function contact(x: Ctx, p: Panel): number {
   content.contact.slice(0, CONTACT_BLOCKS.length).forEach(({ name }, k) => {
     const { pts, tx, ty } = CONTACT_BLOCKS[k];
@@ -106,8 +148,14 @@ export function contact(x: Ctx, p: Panel): number {
   return 1440;
 }
 
-// スキル: 名前と、SKILL_STEPS マスのうち level マスを塗るゲージ
 const SKILL_TICK = 5; // 目盛りの間隔(マスの数)
+/**
+ * スキルのゲージを描く。SKILL_STEPS マスのうち、level のぶんを塗る。下に目盛りを書く。
+ *
+ * @param x - 描く先
+ * @param y - スキルの名前の高さ。ゲージはその下に描く
+ * @param n - 塗るマスの数(level)
+ */
 function gauge(x: Ctx, y: number, n: number): void {
   x.lineWidth = 4;
   for (let j = 0; j < SKILL_STEPS; j++) {
@@ -120,6 +168,12 @@ function gauge(x: Ctx, y: number, n: number): void {
     text(x, String(v), 123 + v * 104, y + 150, 28, "center");
   }
 }
+/**
+ * スキルの中身を描く。level の基準と、スキルごとの名前とゲージ。
+ *
+ * @param x - 描く先
+ * @returns 描いた中身の下端の y
+ */
 export function skill(x: Ctx): number {
   // level の基準。主役ではないので、小さい白文字で先頭に 1 項目ずつ書く(prose は白で書く)
   let top = 310;

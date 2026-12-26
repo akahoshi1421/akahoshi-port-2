@@ -6,12 +6,21 @@ type Rect = [px: number, py: number, w: number, h: number];
 // 読み込んだ画像。読み込みは、初めて描こうとしたときに始める
 const cache = new Map<string, HTMLImageElement>();
 let onLoad = (): void => {};
-// 画像が読めたときに呼ぶ関数を決める(モニターの描き直しに使う)
+/**
+ * 画像が読めたときに呼ぶ関数を決める。モニターの描き直しに使う。
+ *
+ * @param f - 画像が 1 枚読めるたびに呼ぶ関数
+ */
 export function whenImageLoads(f: () => void): void {
   onLoad = f;
 }
 
-// url の画像。まだ読めていないか、読めなかったら null
+/**
+ * 画像を得る。初めての URL なら、読み込みを始める。
+ *
+ * @param url - 画像の URL
+ * @returns 読めた画像。まだ読めていないか、読めなかったら null
+ */
 function picture(url: string): HTMLImageElement | null {
   let img = cache.get(url);
   if (!img) {
@@ -26,7 +35,13 @@ function picture(url: string): HTMLImageElement | null {
   return img.complete && img.naturalWidth ? img : null;
 }
 
-// 枠いっぱいに、縦横比を保ったまま、はみ出す分を切り落として描く
+/**
+ * 画像を枠いっぱいに描く。縦横比を保ち、はみ出す分は切り落とす。
+ *
+ * @param x - 描く先
+ * @param img - 描く画像
+ * @param rect - 枠の [左端の x, 上端の y, 幅, 高さ]
+ */
 function cover(x: Ctx, img: HTMLImageElement, [px, py, w, h]: Rect): void {
   const s = Math.max(w / img.naturalWidth, h / img.naturalHeight),
     sw = w / s,
@@ -34,7 +49,12 @@ function cover(x: Ctx, img: HTMLImageElement, [px, py, w, h]: Rect): void {
   x.drawImage(img, (img.naturalWidth - sw) / 2, (img.naturalHeight - sh) / 2, sw, sh, px, py, w, h);
 }
 
-// 画像がないときの枠の中身: 黒地に対角線
+/**
+ * 画像がないときの枠の中身(黒地に対角線)を描く。
+ *
+ * @param x - 描く先
+ * @param rect - 枠の [左端の x, 上端の y, 幅, 高さ]
+ */
 function cross(x: Ctx, [px, py, w, h]: Rect): void {
   x.fillStyle = BLACK;
   x.fillRect(px, py, w, h);
@@ -47,7 +67,14 @@ function cross(x: Ctx, [px, py, w, h]: Rect): void {
   x.stroke();
 }
 
-// url の画像を枠 rect に描く。clip に Path2D を渡すと、その形(円など)で切り抜く
+/**
+ * 画像を枠に描き、枠の線を引く。画像が読めていなければ、黒地に対角線を描く。
+ *
+ * @param x - 描く先
+ * @param rect - 枠の [左端の x, 上端の y, 幅, 高さ]
+ * @param url - 画像の URL
+ * @param clip - 渡すと、枠の代わりにその形(円など)で切り抜く
+ */
 export function image(x: Ctx, rect: Rect, url: string, clip?: Path2D): void {
   const frame = clip ?? new Path2D();
   if (!clip) frame.rect(...rect);

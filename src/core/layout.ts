@@ -17,8 +17,16 @@ export const WORKS = 1,
   OUTPUT = 3,
   CONTACT = 4;
 export const DETAIL = SECTIONS.length;
-// i 番のモニターを開く元のモニター(親)の番号。作品の詳細は制作物から、セクションはメイン(-1)から開く。
-// モニターは親の近くに出し、閉じると親へ視点を戻す。階層を足すときは、ここに親を書く
+/**
+ * モニターを開く元のモニター(親)の番号を返す。
+ *
+ * @remarks
+ * 作品の詳細は制作物から、セクションはメインから開く。
+ * モニターは親の近くに出し、閉じると親へ視点を戻す。階層を足すときは、ここに親を書く。
+ *
+ * @param i - モニターの番号
+ * @returns 親のモニターの番号。親がメインなら -1
+ */
 export const parentOf = (i: number): number => (i >= DETAIL ? WORKS : -1);
 export const LINK = 1000;
 
@@ -66,7 +74,12 @@ export const HEX_GAP = 26,
   HEX_R = (1550 - HEX_GAP * 0.866) / 3.5,
   HEX_HH = (HEX_R * Math.sqrt(3)) / 2,
   HEX_PITCH = 2 * HEX_HH + HEX_GAP;
-// 作品 n 個ぶんの六角形
+/**
+ * 制作物の六角形を、2 列で噛み合うように並べる。
+ *
+ * @param n - 作品の数
+ * @returns 作品ごとの、六角形の中心 (cx, cy) と頂点 pts
+ */
 export const workHexes = (n: number) =>
   Array.from({ length: n }, (_, i) => {
     const col = i % 2,
@@ -78,14 +91,40 @@ export const workHexes = (n: number) =>
     ]);
     return { cx, cy, pts };
   });
-// 作品 n 個ぶんの六角形の並びの下端(i 番目の六角形は、半段 × i だけ下がる)
+/**
+ * 制作物の六角形の並びの下端を求める。
+ *
+ * @remarks
+ * i 番目の六角形は、半段 × i だけ下がる。
+ *
+ * @param n - 作品の数
+ * @returns 並びの下端の y
+ */
 export const worksBottom = (n: number): number => 300 + 2 * HEX_HH + ((n - 1) / 2) * HEX_PITCH;
 
-// アウトプットのカード。2 列に並べる。k 番目のカードの左上、n 枚ぶんの並びの下端、カードの形
+// アウトプットのカード。2 列に並べる
 export const CARD_W = 725,
   CARD_H = 480;
+/**
+ * アウトプットのカードの位置を求める。
+ *
+ * @param k - カードの並び順(0 から)
+ * @returns カードの左上の位置
+ */
 export const cardAt = (k: number): Pt => [100 + (k % 2) * 755, 290 + (k >> 1) * 510];
+/**
+ * アウトプットのカードの並びの下端を求める。
+ *
+ * @param n - カードの枚数
+ * @returns 並びの下端の y
+ */
 export const cardsBottom = (n: number): number => 260 + Math.ceil(n / 2) * 510;
+/**
+ * アウトプットのカードの形を求める。
+ *
+ * @param k - カードの並び順(0 から)
+ * @returns カードの四隅
+ */
 const cardPts = (k: number): Pt[] => {
   const [x, y] = cardAt(k);
   return [
@@ -107,6 +146,14 @@ export const CONTACT_BLOCKS: { pts: Pt[]; tx: number; ty: number }[] = [
 
 // モニターの中に並ぶものの数とリンク先(中身のデータから渡す)。links は作品ごとの、詳細に置くリンク
 export type Items = { works: number; output: string[]; contact: string[]; links: string[][] };
+/**
+ * リンクのボタンを作る。
+ *
+ * @param href - 押すと開く URL
+ * @param k - モニターの中での、リンクの並び順(0 から)
+ * @param pts - 押せる範囲
+ * @returns 中身と一緒にスクロールする、リンクのボタン
+ */
 const link = (href: string, k: number, pts: Pt[]): Button => ({
   i: LINK + k,
   pts,
@@ -122,12 +169,27 @@ const EXTRA: Record<number, ((items: Items) => Button[]) | undefined> = {
     contact.slice(0, CONTACT_BLOCKS.length).map((href, k) => link(href, k, CONTACT_BLOCKS[k].pts)),
 };
 
-// 作品の詳細に置くリンク。位置はタグの段数と文字の幅で変わるので、描くときに決めて pts に書き込む。
-// それまでは空で、どこも押せない。詳細でないモニターには 1 つもない
+/**
+ * 作品の詳細に置くリンクのボタンを作る。
+ *
+ * @remarks
+ * 位置はタグの段数と文字の幅で変わるので、描くときに決めて pts に書き込む。
+ * それまでは空で、どこも押せない。
+ *
+ * @param i - モニターの番号
+ * @param items - モニターの中に並ぶものの数とリンク先
+ * @returns リンクのボタン。詳細でないモニターには 1 つもない
+ */
 const detailLinks = (i: number, { links }: Items): Button[] =>
   (links[i - DETAIL] ?? []).map((href, k) => link(href, k, []));
 
-// i 番のモニターのボタン。先頭は必ず戻るボタン
+/**
+ * サブモニターのボタンを作る。
+ *
+ * @param i - モニターの番号
+ * @param items - モニターの中に並ぶものの数とリンク先
+ * @returns モニターのボタン。先頭は必ず戻るボタン
+ */
 export function subButtons(i: number, items: Items): Button[] {
   return [{ i, pts: BACK }, ...(EXTRA[i]?.(items) ?? detailLinks(i, items))];
 }
